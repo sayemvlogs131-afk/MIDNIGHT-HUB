@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.1.0**.
+Free, keyless Blox Fruits hub. Version **v1.1.1**.
 
 ## Load
 
@@ -21,6 +21,10 @@ and `fireproximityprompt`.
 
 The hub detects the sea from `game.PlaceId`, shows it in the header and status
 bar, and uses the matching quest table and island list automatically.
+
+If it is loaded in any other place it still builds the window in preview mode:
+the header shows `NO SEA`, the status bar shows `PREVIEW`, and game features
+stay idle until you join Blox Fruits.
 
 ## Features
 

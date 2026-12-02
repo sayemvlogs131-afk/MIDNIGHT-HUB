@@ -22,22 +22,17 @@ local Workspace = game:GetService("Workspace")
 local VirtualUser = game:GetService("VirtualUser")
 
 local LocalPlayer = Players.LocalPlayer
-local VERSION = "1.1.0"
+local VERSION = "1.1.1"
 
 local ALLOWED_PLACES = { [2753915549] = true, [4442272183] = true, [7449423635] = true }
-if not ALLOWED_PLACES[game.PlaceId] then
-	pcall(function()
-		game:GetService("StarterGui"):SetCore("SendNotification", {
-			Title = "Midnight Hub",
-			Text = "This hub only works in Blox Fruits.",
-			Duration = 6,
-		})
-	end)
-	return
+local SupportedGame = ALLOWED_PLACES[game.PlaceId] == true
+if not SupportedGame then
+	warn("[Midnight Hub] Blox Fruits not detected (place " .. tostring(game.PlaceId) .. "). GUI loads in preview mode.")
 end
 
 local SEA_BY_PLACE = { [2753915549] = 1, [4442272183] = 2, [7449423635] = 3 }
-local CurrentSea = SEA_BY_PLACE[game.PlaceId] or 1
+local CurrentSea = SEA_BY_PLACE[game.PlaceId] or 0
+local SeaText = CurrentSea > 0 and ("SEA " .. tostring(CurrentSea)) or "NO SEA"
 
 local Theme = {
 	Background = Color3.fromRGB(11, 9, 17),
@@ -155,12 +150,11 @@ screenGui.DisplayOrder = 999
 local parentOk = pcall(function()
 	screenGui.Parent = parentGui
 end)
-if not parentOk then
-	screenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+if not parentOk or not screenGui.Parent then
+	pcall(function()
+		screenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+	end)
 end
-
-local uiScale = Instance.new("UIScale")
-uiScale.Parent = screenGui
 
 local watermark = Instance.new("Frame")
 watermark.Name = "Watermark"
@@ -185,7 +179,7 @@ local watermarkLabel = newInstance("TextLabel", {
 	TextSize = 13,
 	TextColor3 = Theme.Text,
 	TextXAlignment = Enum.TextXAlignment.Left,
-	Text = "MIDNIGHT HUB  |  SEA " .. tostring(CurrentSea),
+	Text = "MIDNIGHT HUB  |  " .. SeaText,
 })
 watermarkLabel.Parent = watermark
 
@@ -264,6 +258,9 @@ window.Active = true
 window.Parent = screenGui
 corner(window, 12)
 stroke(window, Theme.Stroke, 1, 0)
+
+local uiScale = Instance.new("UIScale")
+uiScale.Parent = window
 
 local topStrip = Instance.new("Frame")
 topStrip.Name = "TopStrip"
@@ -361,7 +358,7 @@ local seaPillLabel = newInstance("TextLabel", {
 	Font = FONT_BOLD,
 	TextSize = 10,
 	TextColor3 = Theme.Text,
-	Text = "SEA " .. tostring(CurrentSea),
+	Text = SeaText,
 })
 seaPillLabel.Parent = seaPill
 
@@ -1730,12 +1727,15 @@ if CurrentSea == 1 then
 	newLabel(bossPage, "Raids are available in Second Sea and Third Sea only.")
 end
 
-newSection(islandPage, "SEA " .. tostring(CurrentSea) .. " ISLANDS")
+newSection(islandPage, SupportedGame and (SeaText .. " ISLANDS") or "ISLANDS")
 for _, island in ipairs(ISLAND_DATA[CurrentSea] or {}) do
 	local entry = island
 	newButton(islandPage, entry[1], function()
 		teleportToIsland(entry)
 	end)
+end
+if not SupportedGame then
+	newLabel(islandPage, "Join Blox Fruits (place 2753915549) to use island teleports.")
 end
 newLabel(islandPage, "Islands are resolved from the live map first, then from saved coordinates. Report any island that lands in the water.")
 
@@ -2051,7 +2051,7 @@ task.spawn(function()
 			pcall(function()
 				ping = math.floor(LocalPlayer:GetNetworkPing() * 1000)
 			end)
-			statusLabel.Text = "SEA " .. tostring(CurrentSea) .. "   |   Lv " .. tostring(level) .. "   |   " .. formatNumber(beli) .. "   |   " .. tostring(currentFps) .. " FPS   |   " .. tostring(ping) .. " ms"
+			statusLabel.Text = (SupportedGame and "" or "PREVIEW   |   ") .. SeaText .. "   |   Lv " .. tostring(level) .. "   |   " .. formatNumber(beli) .. "   |   " .. tostring(currentFps) .. " FPS   |   " .. tostring(ping) .. " ms"
 		else
 			break
 		end
@@ -2083,4 +2083,9 @@ _G.MIDNIGHT_HUB_DESTROY = function()
 	end)
 end
 
-notify("MIDNIGHT HUB", "Loaded v" .. VERSION .. " for Blox Fruits.", Theme.Accent)
+if SupportedGame then
+	notify("MIDNIGHT HUB", "Loaded v" .. VERSION .. " for Blox Fruits.", Theme.Accent)
+else
+	notify("MIDNIGHT HUB", "Preview mode - join Blox Fruits for features.", Theme.Red)
+end
+warn("[Midnight Hub] GUI ready v" .. VERSION .. " | place " .. tostring(game.PlaceId))

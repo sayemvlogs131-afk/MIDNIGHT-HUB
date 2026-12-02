@@ -1,6 +1,19 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.1.1 - 2026-12-02
+-------------------
+GUI visibility fix.
+
+- The hub no longer exits when Blox Fruits is not detected. The GUI always
+  builds, so it can be seen and tested anywhere.
+- Unsupported places load in preview mode: header shows NO SEA, status bar
+  shows PREVIEW, and sea features stay idle until you join Blox Fruits.
+- Moved the UIScale from the ScreenGui to the window, which fixes a startup
+  compatibility failure on some executors.
+- ScreenGui parenting now falls back to PlayerGui if CoreGui is protected.
+- Added a console line when the GUI is ready, for support.
+
 v1.1.0 - 2026-12-02
 -------------------
 All-sea release.
