@@ -9,6 +9,9 @@ Published build of the GUI and detection fix.
   cached older one.
 - Includes structural Blox Fruits detection through Remotes.CommF_.
 - Includes the always-visible GUI and UIScale parenting fix.
+- Recommended load line moved to github.com/.../raw/main because
+  raw.githubusercontent.com served a cached older build to executors.
+  jsDelivr mirror documented as a fallback.
 
 v1.1.1 - 2026-12-02
 -------------------
