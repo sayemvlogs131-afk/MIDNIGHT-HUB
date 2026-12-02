@@ -1478,7 +1478,7 @@ task.spawn(function()
 			if quest then
 				local key = quest.quest .. ":" .. tostring(quest.num)
 				local now = os.clock()
-				if State.AutoQuest and (currentQuest ~= key or now - lastQuestStart > 12) and now - lastAttempt > 2 then
+				if State.AutoQuest and (currentQuest ~= key or now - lastQuestStart > 30) and now - lastAttempt > 2 then
 					lastAttempt = now
 					lastQuestStart = now
 					teleportTo(quest.giver)
@@ -1517,7 +1517,10 @@ task.spawn(function()
 			end
 		end
 		if State.AutoKen and isAlive() then
-			invoke("Ken")
+			local character = LocalPlayer.Character
+			if character and not character:FindFirstChild("Ken") then
+				invoke("Ken")
+			end
 		end
 	end
 end)
