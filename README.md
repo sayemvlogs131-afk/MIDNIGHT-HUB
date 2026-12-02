@@ -5,7 +5,7 @@ Free, keyless Blox Fruits hub. Version **v1.1.1**.
 ## Load
 
 ```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MIDNIGHT-HUB/refs/heads/main/MidnightHub.lua"))()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MIDNIGHT-HUB/refs/heads/main/MidnightHub.lua?v=1.1.1"))()
 ```
 
 Works with Real and most executors that provide `game:HttpGet`, `loadstring`
@@ -24,7 +24,9 @@ bar, and uses the matching quest table and island list automatically.
 
 If it is loaded in any other place it still builds the window in preview mode:
 the header shows `NO SEA`, the status bar shows `PREVIEW`, and game features
-stay idle until you join Blox Fruits.
+stay idle until you join Blox Fruits. Private or alternate Blox Fruits
+experiences that expose `ReplicatedStorage.Remotes.CommF_` are detected as
+Blox Fruits and use the First Sea table by default.
 
 ## Features
 

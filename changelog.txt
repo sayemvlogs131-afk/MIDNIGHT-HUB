@@ -13,6 +13,8 @@ GUI visibility fix.
   compatibility failure on some executors.
 - ScreenGui parenting now falls back to PlayerGui if CoreGui is protected.
 - Added a console line when the GUI is ready, for support.
+- Blox Fruits is now detected by `Remotes.CommF_` as well as by PlaceId, so
+  private or alternate Blox Fruits experiences enable the game features too.
 
 v1.1.0 - 2026-12-02
 -------------------

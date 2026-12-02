@@ -1,6 +1,6 @@
 --[[
 	MIDNIGHT HUB - Blox Fruits
-	Version: 1.0.0
+	Version: 1.1.1
 	Game: Blox Fruits (2753915549)
 	Load: loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MIDNIGHT-HUB/refs/heads/main/MidnightHub.lua"))()
 	Free and keyless. Client-side only. Use at your own risk.
@@ -25,13 +25,21 @@ local LocalPlayer = Players.LocalPlayer
 local VERSION = "1.1.1"
 
 local ALLOWED_PLACES = { [2753915549] = true, [4442272183] = true, [7449423635] = true }
-local SupportedGame = ALLOWED_PLACES[game.PlaceId] == true
+local function isBloxFruits()
+	if ALLOWED_PLACES[game.PlaceId] then
+		return true
+	end
+	local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+	return remotes ~= nil and remotes:FindFirstChild("CommF_") ~= nil
+end
+
+local SupportedGame = isBloxFruits()
 if not SupportedGame then
 	warn("[Midnight Hub] Blox Fruits not detected (place " .. tostring(game.PlaceId) .. "). GUI loads in preview mode.")
 end
 
 local SEA_BY_PLACE = { [2753915549] = 1, [4442272183] = 2, [7449423635] = 3 }
-local CurrentSea = SEA_BY_PLACE[game.PlaceId] or 0
+local CurrentSea = SEA_BY_PLACE[game.PlaceId] or (SupportedGame and 1 or 0)
 local SeaText = CurrentSea > 0 and ("SEA " .. tostring(CurrentSea)) or "NO SEA"
 
 local Theme = {
