@@ -5,7 +5,15 @@ Free, keyless Blox Fruits hub. Version **v1.1.2**.
 ## Load
 
 ```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MIDNIGHT-HUB/refs/heads/main/MidnightHub.lua?v=1.1.2"))()
+loadstring(game:HttpGet("https://github.com/sayemvlogs131-afk/MIDNIGHT-HUB/raw/main/MidnightHub.lua"))()
+```
+
+`raw.githubusercontent.com` can hand an executor a stale cached copy after a
+release; the `github.com/.../raw/main` path above is the reliable one. If your
+executor blocks it, use the jsDelivr mirror:
+
+```lua
+loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/sayemvlogs131-afk/MIDNIGHT-HUB@main/MidnightHub.lua"))()
 ```
 
 Works with Real and most executors that provide `game:HttpGet`, `loadstring`
