@@ -1,6 +1,15 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.1.2 - 2026-12-02
+-------------------
+Published build of the GUI and detection fix.
+
+- Load line uses ?v=1.1.2 so the raw CDN serves this build instead of a
+  cached older one.
+- Includes structural Blox Fruits detection through Remotes.CommF_.
+- Includes the always-visible GUI and UIScale parenting fix.
+
 v1.1.1 - 2026-12-02
 -------------------
 GUI visibility fix.

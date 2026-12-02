@@ -1,11 +1,11 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.1.1**.
+Free, keyless Blox Fruits hub. Version **v1.1.2**.
 
 ## Load
 
 ```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MIDNIGHT-HUB/refs/heads/main/MidnightHub.lua?v=1.1.1"))()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MIDNIGHT-HUB/refs/heads/main/MidnightHub.lua?v=1.1.2"))()
 ```
 
 Works with Real and most executors that provide `game:HttpGet`, `loadstring`

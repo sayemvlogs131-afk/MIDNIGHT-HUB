@@ -1,6 +1,6 @@
 --[[
 	MIDNIGHT HUB - Blox Fruits
-	Version: 1.1.1
+	Version: 1.1.2
 	Game: Blox Fruits (2753915549)
 	Load: loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MIDNIGHT-HUB/refs/heads/main/MidnightHub.lua"))()
 	Free and keyless. Client-side only. Use at your own risk.
@@ -22,7 +22,7 @@ local Workspace = game:GetService("Workspace")
 local VirtualUser = game:GetService("VirtualUser")
 
 local LocalPlayer = Players.LocalPlayer
-local VERSION = "1.1.1"
+local VERSION = "1.1.2"
 
 local ALLOWED_PLACES = { [2753915549] = true, [4442272183] = true, [7449423635] = true }
 local function isBloxFruits()
