@@ -1,0 +1,19 @@
+MIDNIGHT HUB - CHANGELOG
+========================
+
+v1.0.0 - 2026-12-02
+-------------------
+First release for Blox Fruits (2753915549).
+
+- Custom Midnight GUI: draggable window, sidebar tabs, toggles, sliders,
+  cycling selects, text input, notifications and viewport scaling.
+- Combat: Kill Aura, aura range, attack delay, auto attack, auto Haki (Buso),
+  auto Observation (Ken), auto stats with stat selection.
+- Farm: auto farm level using the First Sea quest table (1-700), auto quest,
+  search range, live farm status, quest teleport, auto chests, bring mobs.
+- Fruits: fruit sniper with optional teleport, manual scan.
+- Visuals: player ESP, chest ESP, fruit ESP, clear ESP.
+- Teleport: to cursor, to player, to random player.
+- Server: server hop, rejoin, copy job id.
+- Misc: anti AFK, FPS boost, reset character, destroy hub.
+- Settings: rebindable menu key (default RightShift), notification toggle.
