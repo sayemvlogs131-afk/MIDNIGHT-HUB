@@ -1,6 +1,27 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.1.0 - 2026-12-02
+-------------------
+All-sea release.
+
+- First Sea, Second Sea and Third Sea support with automatic detection from
+  PlaceId: 2753915549, 4442272183, 7449423635.
+- Quest tables for all three seas: 26 First Sea quests, 22 Second Sea quests
+  and 32 Third Sea quests, from level 1 to 2450+.
+- Quest givers are resolved from Workspace.NPCs at runtime with saved
+  coordinates as fallback.
+- New Islands tab: one teleport button per island, 13 / 10 / 14 per sea,
+  resolved from the live Workspace.Map when possible.
+- New Boss tab: 20 boss picker, Auto Farm Boss, Teleport To Boss.
+- Raid tools: 20 raid chips, Auto Buy Raid Chip, Buy Raid Chip through
+  RaidsNpc, Teleport To Raid Room (Second and Third Sea).
+- Haki shop: Buy Buso Haki, Buy Soru, Buy Ken Haki.
+- GUI overhaul: purple-to-cyan gradient cap, logo mark, sea pill, screen
+  watermark, active-tab indicator, larger window, new tabs.
+- Status bar now shows sea, level, beli, FPS and ping.
+- Auto raid chip buying runs silently so it cannot spam notifications.
+
 v1.0.0 - 2026-12-02
 -------------------
 First release for Blox Fruits (2753915549).

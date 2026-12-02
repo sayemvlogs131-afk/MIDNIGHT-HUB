@@ -13,6 +13,7 @@ end
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local TeleportService = game:GetService("TeleportService")
 local HttpService = game:GetService("HttpService")
@@ -21,7 +22,7 @@ local Workspace = game:GetService("Workspace")
 local VirtualUser = game:GetService("VirtualUser")
 
 local LocalPlayer = Players.LocalPlayer
-local VERSION = "1.0.0"
+local VERSION = "1.1.0"
 
 local ALLOWED_PLACES = { [2753915549] = true, [4442272183] = true, [7449423635] = true }
 if not ALLOWED_PLACES[game.PlaceId] then
@@ -35,6 +36,9 @@ if not ALLOWED_PLACES[game.PlaceId] then
 	return
 end
 
+local SEA_BY_PLACE = { [2753915549] = 1, [4442272183] = 2, [7449423635] = 3 }
+local CurrentSea = SEA_BY_PLACE[game.PlaceId] or 1
+
 local Theme = {
 	Background = Color3.fromRGB(11, 9, 17),
 	Panel = Color3.fromRGB(19, 16, 27),
@@ -42,6 +46,7 @@ local Theme = {
 	Stroke = Color3.fromRGB(48, 41, 64),
 	Accent = Color3.fromRGB(146, 96, 255),
 	AccentDark = Color3.fromRGB(82, 51, 148),
+	Accent2 = Color3.fromRGB(56, 189, 248),
 	Text = Color3.fromRGB(236, 232, 246),
 	Muted = Color3.fromRGB(146, 138, 166),
 	Green = Color3.fromRGB(74, 222, 128),
@@ -61,6 +66,10 @@ local State = {
 	AutoChest = false,
 	FruitSniper = false,
 	FruitTeleport = false,
+	AutoBoss = false,
+	BossName = "Diamond",
+	RaidChip = "Flame",
+	AutoRaidChip = false,
 	PlayerESP = false,
 	ChestESP = false,
 	FruitESP = false,
@@ -153,6 +162,33 @@ end
 local uiScale = Instance.new("UIScale")
 uiScale.Parent = screenGui
 
+local watermark = Instance.new("Frame")
+watermark.Name = "Watermark"
+watermark.Size = UDim2.fromOffset(230, 24)
+watermark.Position = UDim2.fromOffset(14, 12)
+watermark.BackgroundTransparency = 1
+watermark.Parent = screenGui
+
+local watermarkBar = Instance.new("Frame")
+watermarkBar.Size = UDim2.fromOffset(3, 14)
+watermarkBar.Position = UDim2.fromOffset(0, 5)
+watermarkBar.BackgroundColor3 = Theme.Accent
+watermarkBar.BorderSizePixel = 0
+watermarkBar.Parent = watermark
+corner(watermarkBar, 2)
+
+local watermarkLabel = newInstance("TextLabel", {
+	BackgroundTransparency = 1,
+	Position = UDim2.fromOffset(10, 0),
+	Size = UDim2.fromOffset(220, 24),
+	Font = FONT_BOLD,
+	TextSize = 13,
+	TextColor3 = Theme.Text,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	Text = "MIDNIGHT HUB  |  SEA " .. tostring(CurrentSea),
+})
+watermarkLabel.Parent = watermark
+
 local notifHolder = Instance.new("Frame")
 notifHolder.Name = "Notifications"
 notifHolder.BackgroundTransparency = 1
@@ -220,14 +256,27 @@ end
 
 local window = Instance.new("Frame")
 window.Name = "Window"
-window.Size = UDim2.fromOffset(584, 404)
-window.Position = UDim2.new(0.5, -292, 0.5, -202)
+window.Size = UDim2.fromOffset(620, 470)
+window.Position = UDim2.new(0.5, -310, 0.5, -235)
 window.BackgroundColor3 = Theme.Background
 window.BorderSizePixel = 0
 window.Active = true
 window.Parent = screenGui
 corner(window, 12)
 stroke(window, Theme.Stroke, 1, 0)
+
+local topStrip = Instance.new("Frame")
+topStrip.Name = "TopStrip"
+topStrip.Size = UDim2.new(1, -24, 0, 3)
+topStrip.Position = UDim2.new(0, 12, 0, 2)
+topStrip.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+topStrip.BorderSizePixel = 0
+topStrip.ZIndex = 2
+topStrip.Parent = window
+corner(topStrip, 2)
+local topGradient = Instance.new("UIGradient")
+topGradient.Color = ColorSequence.new(Theme.Accent, Theme.Accent2)
+topGradient.Parent = topStrip
 
 local header = Instance.new("Frame")
 header.Name = "Header"
@@ -253,16 +302,29 @@ headerLine.BorderSizePixel = 0
 headerLine.Parent = header
 
 local logoDot = Instance.new("Frame")
-logoDot.Size = UDim2.fromOffset(10, 10)
-logoDot.Position = UDim2.fromOffset(18, 16)
-logoDot.BackgroundColor3 = Theme.Accent
+logoDot.Size = UDim2.fromOffset(26, 26)
+logoDot.Position = UDim2.fromOffset(16, 14)
+logoDot.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 logoDot.BorderSizePixel = 0
 logoDot.Parent = header
-corner(logoDot, 5)
+corner(logoDot, 7)
+local logoGradient = Instance.new("UIGradient")
+logoGradient.Color = ColorSequence.new(Theme.Accent, Theme.Accent2)
+logoGradient.Rotation = 45
+logoGradient.Parent = logoDot
+local logoText = newInstance("TextLabel", {
+	BackgroundTransparency = 1,
+	Size = UDim2.fromScale(1, 1),
+	Font = FONT_BOLD,
+	TextSize = 15,
+	TextColor3 = Color3.fromRGB(255, 255, 255),
+	Text = "M",
+})
+logoText.Parent = logoDot
 
 local titleLabel = newInstance("TextLabel", {
 	BackgroundTransparency = 1,
-	Position = UDim2.fromOffset(34, 10),
+	Position = UDim2.fromOffset(52, 10),
 	Size = UDim2.fromOffset(240, 20),
 	Font = FONT_BOLD,
 	TextSize = 17,
@@ -274,20 +336,39 @@ titleLabel.Parent = header
 
 local subtitleLabel = newInstance("TextLabel", {
 	BackgroundTransparency = 1,
-	Position = UDim2.fromOffset(35, 29),
-	Size = UDim2.fromOffset(260, 14),
+	Position = UDim2.fromOffset(52, 29),
+	Size = UDim2.fromOffset(120, 14),
 	Font = FONT,
 	TextSize = 11,
 	TextColor3 = Theme.Muted,
 	TextXAlignment = Enum.TextXAlignment.Left,
-	Text = "BLOX FRUITS  |  v" .. VERSION,
+	Text = "BLOX FRUITS",
 })
 subtitleLabel.Parent = header
 
+local seaPill = Instance.new("Frame")
+seaPill.Name = "SeaPill"
+seaPill.Size = UDim2.fromOffset(54, 18)
+seaPill.Position = UDim2.fromOffset(178, 19)
+seaPill.BackgroundColor3 = Theme.AccentDark
+seaPill.BackgroundTransparency = 0.15
+seaPill.BorderSizePixel = 0
+seaPill.Parent = header
+corner(seaPill, 9)
+local seaPillLabel = newInstance("TextLabel", {
+	BackgroundTransparency = 1,
+	Size = UDim2.fromScale(1, 1),
+	Font = FONT_BOLD,
+	TextSize = 10,
+	TextColor3 = Theme.Text,
+	Text = "SEA " .. tostring(CurrentSea),
+})
+seaPillLabel.Parent = seaPill
+
 local playerLabel = newInstance("TextLabel", {
 	BackgroundTransparency = 1,
-	Position = UDim2.new(1, -250, 0, 18),
-	Size = UDim2.fromOffset(140, 18),
+	Position = UDim2.new(1, -220, 0, 18),
+	Size = UDim2.fromOffset(120, 18),
 	Font = FONT,
 	TextSize = 12,
 	TextColor3 = Theme.Muted,
@@ -357,7 +438,7 @@ end)
 
 local sidebar = Instance.new("Frame")
 sidebar.Name = "Sidebar"
-sidebar.Size = UDim2.new(0, 140, 1, -80)
+sidebar.Size = UDim2.new(0, 150, 1, -80)
 sidebar.Position = UDim2.fromOffset(0, 54)
 sidebar.BackgroundTransparency = 1
 sidebar.Parent = window
@@ -375,8 +456,8 @@ sidebarPadding.Parent = sidebar
 
 local content = Instance.new("Frame")
 content.Name = "Content"
-content.Size = UDim2.new(1, -156, 1, -80)
-content.Position = UDim2.fromOffset(152, 54)
+content.Size = UDim2.new(1, -176, 1, -80)
+content.Position = UDim2.fromOffset(162, 54)
 content.BackgroundTransparency = 1
 content.Parent = window
 
@@ -462,6 +543,16 @@ floatButton.MouseButton1Click:Connect(function()
 	setWindowVisible(true)
 end)
 
+local tabIndicator = Instance.new("Frame")
+tabIndicator.Name = "TabIndicator"
+tabIndicator.Size = UDim2.fromOffset(3, 18)
+tabIndicator.Position = UDim2.fromOffset(6, 70)
+tabIndicator.BackgroundColor3 = Theme.Accent
+tabIndicator.BorderSizePixel = 0
+tabIndicator.ZIndex = 2
+tabIndicator.Parent = window
+corner(tabIndicator, 2)
+
 local pages = {}
 local pageDescriptions = {}
 local tabButtons = {}
@@ -479,6 +570,10 @@ local function showTab(name)
 			button.TextColor3 = (tabName == name) and Theme.Text or Theme.Muted
 			button.BackgroundTransparency = (tabName == name) and 0.65 or 1
 		end
+	end
+	if tabIndicator and tabButtons[name] then
+		local order = tabButtons[name].LayoutOrder
+		tabIndicator.Position = UDim2.fromOffset(6, 70 + (order - 1) * 34)
 	end
 	pageTitle.Text = name
 	pageDescription.Text = pageDescriptions[name] or ""
@@ -914,36 +1009,195 @@ local function invoke(name, ...)
 	return nil
 end
 
-local QUESTS = {
-	{ min = 1, max = 9, name = "Bandit", quest = "BanditQuest1", num = 1, giver = Vector3.new(1059, 16, 1547), mobs = { "Bandit" } },
-	{ min = 10, max = 14, name = "Monkey", quest = "JungleQuest", num = 1, giver = Vector3.new(-1598, 37, 153), mobs = { "Monkey" } },
-	{ min = 15, max = 29, name = "Gorilla", quest = "JungleQuest", num = 2, giver = Vector3.new(-1598, 37, 153), mobs = { "Gorilla" } },
-	{ min = 30, max = 39, name = "Pirate", quest = "BuggyQuest1", num = 1, giver = Vector3.new(-1140, 20, 3830), mobs = { "Pirate" } },
-	{ min = 40, max = 59, name = "Brute", quest = "BuggyQuest1", num = 2, giver = Vector3.new(-1140, 20, 3830), mobs = { "Brute" } },
-	{ min = 60, max = 74, name = "Desert Bandit", quest = "DesertQuest", num = 1, giver = Vector3.new(897, 16, 4343), mobs = { "Desert Bandit" } },
-	{ min = 75, max = 89, name = "Desert Officer", quest = "DesertQuest", num = 2, giver = Vector3.new(897, 16, 4343), mobs = { "Desert Officer" } },
-	{ min = 90, max = 99, name = "Snow Bandit", quest = "SnowQuest", num = 1, giver = Vector3.new(1284, 97, -1436), mobs = { "Snow Bandit" } },
-	{ min = 100, max = 119, name = "Snowman", quest = "SnowQuest", num = 2, giver = Vector3.new(1284, 97, -1436), mobs = { "Snowman" } },
-	{ min = 120, max = 149, name = "Chief Petty Officer", quest = "MarineQuest2", num = 1, giver = Vector3.new(-4510, 20, 4250), mobs = { "Chief Petty Officer" } },
-	{ min = 150, max = 224, name = "Sky Bandit", quest = "SkyQuest", num = 1, giver = Vector3.new(-4850, 718, -2620), mobs = { "Sky Bandit" } },
-	{ min = 225, max = 274, name = "Toga Warrior", quest = "ColosseumQuest", num = 1, giver = Vector3.new(-1450, 28, -2720), mobs = { "Toga Warrior" } },
-	{ min = 275, max = 299, name = "Gladiator", quest = "ColosseumQuest", num = 2, giver = Vector3.new(-1450, 28, -2720), mobs = { "Gladiator" } },
-	{ min = 300, max = 329, name = "Military Soldier", quest = "MagmaQuest", num = 1, giver = Vector3.new(5000, 28, 4100), mobs = { "Military Soldier" } },
-	{ min = 330, max = 449, name = "Military Spy", quest = "MagmaQuest", num = 2, giver = Vector3.new(5000, 28, 4100), mobs = { "Military Spy" } },
-	{ min = 450, max = 474, name = "God's Guard", quest = "SkyExp1Quest", num = 1, giver = Vector3.new(-7850, 5540, -1660), mobs = { "God's Guard" } },
-	{ min = 475, max = 624, name = "Shanda", quest = "SkyExp1Quest", num = 2, giver = Vector3.new(-7850, 5540, -1660), mobs = { "Shanda" } },
-	{ min = 625, max = 699, name = "Galley Pirate", quest = "FountainQuest", num = 1, giver = Vector3.new(5500, 315, -310), mobs = { "Galley Pirate" } },
-	{ min = 700, max = 9999, name = "Raider", quest = "FountainQuest", num = 2, giver = Vector3.new(5500, 315, -310), mobs = { "Raider" } },
+local function Q(minLevel, maxLevel, label, questName, questNumber, giverName, x, y, z, mob)
+	return {
+		min = minLevel,
+		max = maxLevel,
+		name = label,
+		quest = questName,
+		num = questNumber,
+		giverName = giverName,
+		giver = Vector3.new(x, y, z),
+		mobs = { mob },
+	}
+end
+
+local QUEST_DATA = {
+	[1] = {
+		Q(1, 9, "Bandit", "BanditQuest1", 1, "Bandit Quest Giver", 1059, 16, 1550, "Bandit"),
+		Q(10, 14, "Monkey", "JungleQuest", 1, "Adventurer", -1598, 36, 153, "Monkey"),
+		Q(15, 29, "Gorilla", "JungleQuest", 2, "Adventurer", -1598, 36, 153, "Gorilla"),
+		Q(30, 39, "Pirate", "BuggyQuest1", 1, "Pirate Adventurer", -1141, 4, 3831, "Pirate"),
+		Q(40, 59, "Brute", "BuggyQuest1", 2, "Pirate Adventurer", -1141, 4, 3831, "Brute"),
+		Q(60, 74, "Desert Bandit", "DesertQuest", 1, "Desert Adventurer", 894, 5, 4392, "Desert Bandit"),
+		Q(75, 89, "Desert Officer", "DesertQuest", 2, "Desert Adventurer", 894, 5, 4392, "Desert Officer"),
+		Q(90, 99, "Snow Bandit", "SnowQuest", 1, "Villager", 1389, 88, -1299, "Snow Bandit"),
+		Q(100, 119, "Snowman", "SnowQuest", 2, "Villager", 1389, 88, -1299, "Snowman"),
+		Q(120, 149, "Chief Petty Officer", "MarineQuest2", 1, "Marine", -5039, 27, 4324, "Chief Petty Officer"),
+		Q(150, 174, "Sky Bandit", "SkyQuest", 1, "Sky Adventurer", -4839, 716, -2619, "Sky Bandit"),
+		Q(175, 189, "Dark Master", "SkyQuest", 2, "Sky Adventurer", -4839, 716, -2619, "Dark Master"),
+		Q(190, 209, "Prisoner", "PrisonerQuest", 1, "Jail Keeper", 5308, 2, 475, "Prisoner"),
+		Q(210, 249, "Dangerous Prisoner", "PrisonerQuest", 2, "Jail Keeper", 5308, 2, 475, "Dangerous Prisoner"),
+		Q(250, 274, "Toga Warrior", "ColosseumQuest", 1, "Colosseum Quest Giver", -1580, 6, -2986, "Toga Warrior"),
+		Q(275, 299, "Gladiator", "ColosseumQuest", 2, "Colosseum Quest Giver", -1580, 6, -2986, "Gladiator"),
+		Q(300, 324, "Military Soldier", "MagmaQuest", 1, "The Mayor", -5313, 11, 8515, "Military Soldier"),
+		Q(325, 374, "Military Spy", "MagmaQuest", 2, "The Mayor", -5313, 11, 8515, "Military Spy"),
+		Q(375, 399, "Fishman Warrior", "FishmanQuest", 1, "King Neptune", 61122, 18, 1569, "Fishman Warrior"),
+		Q(400, 449, "Fishman Commando", "FishmanQuest", 2, "King Neptune", 61122, 18, 1569, "Fishman Commando"),
+		Q(450, 474, "God's Guard", "SkyExp1Quest", 1, "Mole", -4721, 844, -1949, "God's Guard"),
+		Q(475, 524, "Shanda", "SkyExp1Quest", 2, "Mole", -7894, 5547, -380, "Shanda"),
+		Q(525, 549, "Royal Squad", "SkyExp2Quest", 1, "Gan Fall Adventurer", -7906, 5634, -1411, "Royal Squad"),
+		Q(550, 624, "Royal Soldier", "SkyExp2Quest", 2, "Gan Fall Adventurer", -7906, 5634, -1411, "Royal Soldier"),
+		Q(625, 649, "Galley Pirate", "FountainQuest", 1, "Freezeburg Quest Giver", 5259, 37, 4050, "Galley Pirate"),
+		Q(650, 699, "Galley Captain", "FountainQuest", 2, "Freezeburg Quest Giver", 5259, 37, 4050, "Galley Captain"),
+	},
+	[2] = {
+		Q(700, 724, "Raider", "Area1Quest", 1, "Area 1 Quest Giver", -429, 72, 1836, "Raider"),
+		Q(725, 774, "Mercenary", "Area1Quest", 2, "Area 1 Quest Giver", -429, 72, 1836, "Mercenary"),
+		Q(775, 799, "Swan Pirate", "Area2Quest", 1, "Area 2 Quest Giver", 638, 72, 918, "Swan Pirate"),
+		Q(800, 874, "Factory Staff", "Area2Quest", 2, "Area 2 Quest Giver", 638, 72, 918, "Factory Staff"),
+		Q(875, 899, "Marine Lieutenant", "MarineQuest3", 1, "Marine Quest Giver", -2440, 72, -3216, "Marine Lieutenant"),
+		Q(900, 949, "Marine Captain", "MarineQuest3", 2, "Marine Quest Giver", -2440, 72, -3216, "Marine Captain"),
+		Q(950, 974, "Zombie", "ZombieQuest", 1, "Graveyard Quest Giver", -5490, 60, -1200, "Zombie"),
+		Q(975, 999, "Vampire", "ZombieQuest", 2, "Graveyard Quest Giver", -5490, 60, -1200, "Vampire"),
+		Q(1000, 1049, "Snow Trooper", "SnowMountainQuest", 1, "Snow Quest Giver", 609, 400, -5372, "Snow Trooper"),
+		Q(1050, 1099, "Winter Warrior", "SnowMountainQuest", 2, "Snow Quest Giver", 609, 400, -5372, "Winter Warrior"),
+		Q(1100, 1124, "Lab Subordinate", "IceSideQuest", 1, "Ice Quest Giver", -6064, 15, -4902, "Lab Subordinate"),
+		Q(1125, 1174, "Horned Warrior", "IceSideQuest", 2, "Ice Quest Giver", -6064, 15, -4902, "Horned Warrior"),
+		Q(1175, 1199, "Magma Ninja", "FireSideQuest", 1, "Fire Quest Giver", -5428, 15, -5299, "Magma Ninja"),
+		Q(1200, 1249, "Lava Pirate", "FireSideQuest", 2, "Fire Quest Giver", -5428, 15, -5299, "Lava Pirate"),
+		Q(1250, 1274, "Ship Deckhand", "ShipQuest1", 1, "Rear Crew Quest Giver", 1037, 125, 32911, "Ship Deckhand"),
+		Q(1275, 1299, "Ship Engineer", "ShipQuest1", 2, "Rear Crew Quest Giver", 1037, 125, 32911, "Ship Engineer"),
+		Q(1300, 1324, "Ship Steward", "ShipQuest2", 1, "Front Crew Quest Giver", 968, 125, 33244, "Ship Steward"),
+		Q(1325, 1374, "Ship Officer", "ShipQuest2", 2, "Front Crew Quest Giver", 968, 125, 33244, "Ship Officer"),
+		Q(1375, 1399, "Arctic Warrior", "FrostQuest", 1, "Frost Quest Giver", 5667, 26, -6486, "Arctic Warrior"),
+		Q(1400, 1424, "Snow Lurker", "FrostQuest", 2, "Frost Quest Giver", 5667, 26, -6486, "Snow Lurker"),
+		Q(1425, 1449, "Sea Soldier", "ForgottenQuest", 1, "Forgotten Quest Giver", -3054, 235, -10142, "Sea Soldier"),
+		Q(1450, 1499, "Water Fighter", "ForgottenQuest", 2, "Forgotten Quest Giver", -3054, 235, -10142, "Water Fighter"),
+	},
+	[3] = {
+		Q(1500, 1524, "Pirate Millionaire", "PiratePortQuest", 1, "Pirate Port Quest Giver", -290, 43, 5581, "Pirate Millionaire"),
+		Q(1525, 1574, "Pistol Billionaire", "PiratePortQuest", 2, "Pirate Port Quest Giver", -290, 43, 5581, "Pistol Billionaire"),
+		Q(1575, 1599, "Dragon Crew Warrior", "AmazonQuest", 1, "Dragon Crew Quest Giver", 5832, 51, -1101, "Dragon Crew Warrior"),
+		Q(1600, 1624, "Dragon Crew Archer", "AmazonQuest", 2, "Dragon Crew Quest Giver", 5832, 51, -1101, "Dragon Crew Archer"),
+		Q(1625, 1649, "Female Islander", "AmazonQuest2", 1, "Hydra Town Quest Giver", 5446, 601, 749, "Female Islander"),
+		Q(1650, 1699, "Giant Islander", "AmazonQuest2", 2, "Hydra Town Quest Giver", 5446, 601, 749, "Giant Islander"),
+		Q(1700, 1724, "Marine Commodore", "MarineTreeIsland", 1, "Marine Tree Quest Giver", 2180, 27, -6741, "Marine Commodore"),
+		Q(1725, 1774, "Marine Rear Admiral", "MarineTreeIsland", 2, "Marine Tree Quest Giver", 2180, 27, -6741, "Marine Rear Admiral"),
+		Q(1775, 1799, "Fishman Raider", "DeepForestIsland3", 1, "Deep Forest Quest Giver", -10581, 330, -8761, "Fishman Raider"),
+		Q(1800, 1824, "Fishman Captain", "DeepForestIsland3", 2, "Deep Forest Quest Giver", -10581, 330, -8761, "Fishman Captain"),
+		Q(1825, 1849, "Forest Pirate", "DeepForestIsland", 1, "Deep Forest Quest Giver", -13234, 331, -7625, "Forest Pirate"),
+		Q(1850, 1899, "Mythological Pirate", "DeepForestIsland", 2, "Deep Forest Quest Giver", -13234, 331, -7625, "Mythological Pirate"),
+		Q(1900, 1924, "Jungle Pirate", "DeepForestIsland2", 1, "Deep Forest Quest Giver", -12680, 389, -9902, "Jungle Pirate"),
+		Q(1925, 1974, "Musketeer Pirate", "DeepForestIsland2", 2, "Deep Forest Quest Giver", -12680, 389, -9902, "Musketeer Pirate"),
+		Q(1975, 1999, "Reborn Skeleton", "HauntedQuest1", 1, "Haunted Castle Quest Giver", -9479, 141, 5566, "Reborn Skeleton"),
+		Q(2000, 2024, "Living Zombie", "HauntedQuest1", 2, "Haunted Castle Quest Giver", -9479, 141, 5566, "Living Zombie"),
+		Q(2025, 2049, "Demonic Soul", "HauntedQuest2", 1, "Haunted Castle Quest Giver", -9479, 141, 5566, "Demonic Soul"),
+		Q(2050, 2074, "Posessed Mummy", "HauntedQuest2", 2, "Haunted Castle Quest Giver", -9516, 172, 6078, "Posessed Mummy"),
+		Q(2075, 2099, "Peanut Scout", "NutsIslandQuest", 1, "Peanut Quest Giver", -2104, 38, -10194, "Peanut Scout"),
+		Q(2100, 2124, "Peanut President", "NutsIslandQuest", 2, "Peanut Quest Giver", -2104, 38, -10194, "Peanut President"),
+		Q(2125, 2149, "Ice Cream Chef", "IceCreamIslandQuest", 1, "Ice Cream Quest Giver", -819, 65, -10965, "Ice Cream Chef"),
+		Q(2150, 2199, "Ice Cream Commander", "IceCreamIslandQuest", 2, "Ice Cream Quest Giver", -819, 65, -10965, "Ice Cream Commander"),
+		Q(2200, 2224, "Cookie Crafter", "CakeQuest1", 1, "Cake Quest Giver", -2022, 36, -12030, "Cookie Crafter"),
+		Q(2225, 2249, "Cake Guard", "CakeQuest1", 2, "Cake Quest Giver", -2022, 36, -12030, "Cake Guard"),
+		Q(2250, 2274, "Baking Staff", "CakeQuest2", 1, "Cake Quest Giver", -1928, 37, -12840, "Baking Staff"),
+		Q(2275, 2299, "Head Baker", "CakeQuest2", 2, "Cake Quest Giver", -1928, 37, -12840, "Head Baker"),
+		Q(2300, 2324, "Cocoa Warrior", "ChocQuest1", 1, "Choc Quest Giver", 231, 23, -12200, "Cocoa Warrior"),
+		Q(2325, 2349, "Chocolate Bar Battler", "ChocQuest1", 2, "Choc Quest Giver", 231, 23, -12200, "Chocolate Bar Battler"),
+		Q(2350, 2374, "Sweet Thief", "ChocQuest2", 1, "Choc Quest Giver", 151, 23, -12774, "Sweet Thief"),
+		Q(2375, 2399, "Candy Rebel", "ChocQuest2", 2, "Choc Quest Giver", 151, 23, -12774, "Candy Rebel"),
+		Q(2400, 2424, "Candy Pirate", "CandyQuest1", 1, "Candy Quest Giver", -1149, 13, -14445, "Candy Pirate"),
+		Q(2425, 9999, "Snow Demon", "CandyQuest1", 2, "Candy Quest Giver", -1149, 13, -14445, "Snow Demon"),
+	},
+}
+
+local ISLAND_DATA = {
+	[1] = {
+		{ "Bandit Camp", "Bandit Camp", 1059, 16, 1550 },
+		{ "Jungle", "Jungle", -1598, 36, 153 },
+		{ "Pirate Village", "Pirate Village", -1141, 4, 3831 },
+		{ "Desert", "Desert", 894, 5, 4392 },
+		{ "Frozen Village", "Frozen Village", 1389, 88, -1299 },
+		{ "Marine Fortress", "Marine Fortress", -5039, 27, 4324 },
+		{ "Skylands", "Skylands", -4839, 716, -2619 },
+		{ "Prison", "Prison", 5308, 2, 475 },
+		{ "Colosseum", "Colosseum", -1580, 6, -2986 },
+		{ "Magma Village", "Magma Village", -5313, 11, 8515 },
+		{ "Underwater City", "Underwater City", 61122, 18, 1569 },
+		{ "Upper Sky", "Upper Sky", -7894, 5547, -380 },
+		{ "Fountain City", "Fountain City", 5259, 37, 4050 },
+	},
+	[2] = {
+		{ "Kingdom of Rose", "Kingdom of Rose", -429, 72, 1836 },
+		{ "Green Zone", "Green Zone", -2440, 72, -3216 },
+		{ "Graveyard", "Graveyard", -5490, 60, -1200 },
+		{ "Snow Mountain", "Snow Mountain", 609, 400, -5372 },
+		{ "Ice Castle", "Ice Castle", -6064, 15, -4902 },
+		{ "Hot and Cold", "Hot and Cold", -5428, 15, -5299 },
+		{ "Cursed Ship", "Cursed Ship", 1037, 125, 32911 },
+		{ "Frost Island", "Frost Island", 5667, 26, -6486 },
+		{ "Forgotten Island", "Forgotten Island", -3054, 235, -10142 },
+		{ "Raid Room", "Raid Room", -6438, 251, -4499 },
+	},
+	[3] = {
+		{ "Port Town", "Port Town", -290, 43, 5581 },
+		{ "Hydra Island", "Hydra Island", 5832, 51, -1101 },
+		{ "Floating Turtle", "Floating Turtle", 5446, 601, 749 },
+		{ "Castle on the Sea", "Castle on the Sea", 2180, 27, -6741 },
+		{ "Deep Forest", "Deep Forest", -13234, 331, -7625 },
+		{ "Submerged Island", "Submerged Island", -10581, 330, -8761 },
+		{ "Haunted Castle", "Haunted Castle", -9479, 141, 5566 },
+		{ "Peanut Island", "Peanut", -2104, 38, -10194 },
+		{ "Ice Cream Island", "Ice Cream", -819, 65, -10965 },
+		{ "Cake Island", "Cake", -2022, 36, -12030 },
+		{ "Choc Island", "Choc", 231, 23, -12200 },
+		{ "Candy Island", "Candy", -1149, 13, -14445 },
+		{ "Tiki Outpost", "Tiki", 151, 23, -12774 },
+		{ "Raid Room", "Raid Room", -5004, 326, -2896 },
+	},
+}
+
+local BOSSES = {
+	"Diamond", "Jeremy", "Don Swan", "Orbitus", "Smoke Admiral", "Awakened Ice Admiral",
+	"Tide Keeper", "Cursed Captain", "Darkbeard", "Order", "Stone", "Hydra Leader",
+	"Captain Elephant", "Beautiful Pirate", "Longma", "Soul Reaper", "Rip Indra",
+	"Dough King", "Cake Prince", "Kitsune",
+}
+
+local RAID_CHIPS = {
+	"Flame", "Ice", "Quake", "Light", "Dark", "String", "Rumble", "Magma",
+	"Human: Buddha", "Sand", "Door", "Gravity", "Dough", "Shadow", "Control",
+	"Spirit", "Venom", "Dragon", "Leopard", "Kitsune",
+}
+
+local RAID_ROOM = {
+	[2] = Vector3.new(-6438, 251, -4499),
+	[3] = Vector3.new(-5004, 326, -2896),
 }
 
 local function getQuest()
 	local level = getLevel()
-	for _, entry in ipairs(QUESTS) do
+	for _, entry in ipairs(QUEST_DATA[CurrentSea] or {}) do
 		if level >= entry.min and level <= entry.max then
 			return entry
 		end
 	end
 	return nil
+end
+
+local function findQuestGiver(entry)
+	local npcs = Workspace:FindFirstChild("NPCs")
+	if npcs and entry.giverName and entry.giverName ~= "" then
+		for _, model in ipairs(npcs:GetChildren()) do
+			if model.Name == entry.giverName then
+				local root = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChildWhichIsA("BasePart")
+				if root then
+					return root.Position
+				end
+			end
+		end
+	end
+	return entry.giver
 end
 
 local FRUIT_NAMES = {
@@ -1248,9 +1502,104 @@ local function clearHighlights(store)
 	end
 end
 
+local function findIslandPosition(island)
+	local map = Workspace:FindFirstChild("Map")
+	if map then
+		local wanted = string.lower(island[2])
+		local target = nil
+		for _, child in ipairs(map:GetChildren()) do
+			if string.find(string.lower(child.Name), wanted, 1, true) then
+				target = child
+				break
+			end
+		end
+		if target then
+			local ok, pivot = pcall(function()
+				return target:GetPivot().Position
+			end)
+			if ok and pivot then
+				return pivot
+			end
+			local part = target:FindFirstChildWhichIsA("BasePart")
+			if part then
+				return part.Position
+			end
+		end
+	end
+	return Vector3.new(island[3], island[4], island[5])
+end
+
+local function teleportToIsland(island)
+	teleportTo(findIslandPosition(island))
+	notify("ISLANDS", "Teleported to " .. island[1] .. ".", Theme.Accent)
+end
+
+local function findBoss(name)
+	local folder = Workspace:FindFirstChild("Enemies")
+	if not folder then
+		return nil
+	end
+	local wanted = string.lower(name)
+	for _, model in ipairs(folder:GetChildren()) do
+		if string.sub(string.lower(model.Name), 1, #wanted) == wanted then
+			local humanoid = model:FindFirstChildOfClass("Humanoid")
+			if humanoid and humanoid.Health > 0 then
+				return model
+			end
+		end
+	end
+	return nil
+end
+
+local function teleportToBoss()
+	local boss = findBoss(State.BossName)
+	if boss then
+		local hrp = boss:FindFirstChild("HumanoidRootPart")
+		if hrp then
+			teleportTo(hrp.Position)
+		end
+	else
+		notify("BOSS", State.BossName .. " is not spawned.", Theme.Red)
+	end
+end
+
+local function hasRaidChip()
+	local function scan(container)
+		if not container then
+			return false
+		end
+		for _, item in ipairs(container:GetChildren()) do
+			if string.find(item.Name, "Microchip", 1, true) then
+				return true
+			end
+		end
+		return false
+	end
+	return scan(LocalPlayer:FindFirstChild("Backpack")) or scan(LocalPlayer.Character)
+end
+
+local function buyRaidChip(silent)
+	invoke("RaidsNpc", "Check")
+	invoke("RaidsNpc", "Select", State.RaidChip)
+	if not silent then
+		notify("RAID", "Requested the " .. State.RaidChip .. " chip.", Theme.Accent)
+	end
+end
+
+local function teleportToRaidRoom()
+	local position = RAID_ROOM[CurrentSea]
+	if position then
+		teleportTo(position)
+	else
+		notify("RAID", "Raids start in Second Sea.", Theme.Red)
+	end
+end
+
 local combatPage = addTab("Combat", "Melee, haki and stat automation.")
 local farmPage = addTab("Farm", "Level farming, quests and chests.")
 local fruitPage = addTab("Fruits", "Fruit sniper and pickup tools.")
+local bossPage = addTab("Boss", "Boss farming, raid chips and raid room.")
+local islandPage = addTab("Islands", "Teleports for every island in this sea.")
 local visualPage = addTab("Visuals", "ESP for players, chests and fruits.")
 local teleportPage = addTab("Teleport", "Movement and server tools.")
 local miscPage = addTab("Misc", "Utility, performance and cleanup.")
@@ -1280,6 +1629,17 @@ newToggle(combatPage, "Auto Observation (Ken)", false, function(state)
 	State.AutoKen = state
 end)
 
+newSection(combatPage, "HAKI SHOP")
+newButton(combatPage, "Buy Buso Haki", function()
+	invoke("BuyHaki", "Buso")
+end)
+newButton(combatPage, "Buy Soru", function()
+	invoke("BuyHaki", "Soru")
+end)
+newButton(combatPage, "Buy Ken Haki", function()
+	invoke("KenTalk", "Buy")
+end)
+
 newSection(combatPage, "STATS")
 newToggle(combatPage, "Auto Allocate Stats", false, function(state)
 	State.AutoStats = state
@@ -1303,7 +1663,7 @@ farmStatusLabel.TextColor3 = Theme.Text
 newButton(farmPage, "Teleport To Current Quest", function()
 	local quest = getQuest()
 	if quest then
-		teleportTo(quest.giver)
+		teleportTo(findQuestGiver(quest))
 		notify("QUEST", "Moved to " .. quest.name .. ".", Theme.Accent)
 	end
 end)
@@ -1340,6 +1700,44 @@ newButton(fruitPage, "Scan Now", function()
 	end
 end)
 newLabel(fruitPage, "Fruits spawn as loose Tools in Workspace. The sniper checks every 1.5 seconds while enabled.")
+
+newSection(bossPage, "BOSS FARM")
+newSelect(bossPage, "Boss", BOSSES, "Diamond", function(value)
+	State.BossName = value
+end)
+newToggle(bossPage, "Auto Farm Boss", false, function(state)
+	State.AutoBoss = state
+end)
+newButton(bossPage, "Teleport To Boss", function()
+	teleportToBoss()
+end)
+newLabel(bossPage, "Boss farming teleports to the spawned boss and attacks with your equipped tool. Some bosses need a summon item first.")
+
+newSection(bossPage, "RAID")
+newSelect(bossPage, "Raid Chip", RAID_CHIPS, "Flame", function(value)
+	State.RaidChip = value
+end)
+newToggle(bossPage, "Auto Buy Raid Chip", false, function(state)
+	State.AutoRaidChip = state
+end)
+newButton(bossPage, "Buy Raid Chip", function()
+	buyRaidChip()
+end)
+newButton(bossPage, "Teleport To Raid Room", function()
+	teleportToRaidRoom()
+end)
+if CurrentSea == 1 then
+	newLabel(bossPage, "Raids are available in Second Sea and Third Sea only.")
+end
+
+newSection(islandPage, "SEA " .. tostring(CurrentSea) .. " ISLANDS")
+for _, island in ipairs(ISLAND_DATA[CurrentSea] or {}) do
+	local entry = island
+	newButton(islandPage, entry[1], function()
+		teleportToIsland(entry)
+	end)
+end
+newLabel(islandPage, "Islands are resolved from the live map first, then from saved coordinates. Report any island that lands in the water.")
 
 newSection(visualPage, "ESP")
 newToggle(visualPage, "Player ESP", false, function(state)
@@ -1481,7 +1879,7 @@ task.spawn(function()
 				if State.AutoQuest and (currentQuest ~= key or now - lastQuestStart > 30) and now - lastAttempt > 2 then
 					lastAttempt = now
 					lastQuestStart = now
-					teleportTo(quest.giver)
+					teleportTo(findQuestGiver(quest))
 					task.wait(0.25)
 					invoke("StartQuest", quest.quest, quest.num)
 					currentQuest = key
@@ -1498,7 +1896,7 @@ task.spawn(function()
 					end
 				elseif os.clock() - lastAttempt > 3 then
 					lastAttempt = os.clock()
-					teleportTo(quest.giver + Vector3.new(0, 0, 12))
+					teleportTo(findQuestGiver(quest) + Vector3.new(0, 0, 12))
 				end
 			end
 		elseif farmStatusLabel.Parent and farmStatusLabel.Text ~= "Farming: off" then
@@ -1607,6 +2005,44 @@ end)
 
 task.spawn(function()
 	while not destroyed do
+		task.wait(0.4)
+		if State.AutoBoss and isAlive() then
+			local boss = findBoss(State.BossName)
+			if boss then
+				tpToEnemy(boss)
+				if State.AutoAttack then
+					attack()
+				end
+			end
+		end
+	end
+end)
+
+task.spawn(function()
+	while not destroyed do
+		task.wait(5)
+		if State.AutoRaidChip and CurrentSea > 1 and not hasRaidChip() then
+			buyRaidChip(true)
+		end
+	end
+end)
+
+local frameCounter = 0
+local currentFps = 0
+RunService.RenderStepped:Connect(function()
+	frameCounter = frameCounter + 1
+end)
+
+task.spawn(function()
+	while not destroyed do
+		task.wait(1)
+		currentFps = frameCounter
+		frameCounter = 0
+	end
+end)
+
+task.spawn(function()
+	while not destroyed do
 		task.wait(1)
 		if statusLabel.Parent then
 			local level = getLevel()
@@ -1615,7 +2051,7 @@ task.spawn(function()
 			pcall(function()
 				ping = math.floor(LocalPlayer:GetNetworkPing() * 1000)
 			end)
-			statusLabel.Text = "Level " .. tostring(level) .. "   |   Beli " .. formatNumber(beli) .. "   |   " .. tostring(ping) .. " ms"
+			statusLabel.Text = "SEA " .. tostring(CurrentSea) .. "   |   Lv " .. tostring(level) .. "   |   " .. formatNumber(beli) .. "   |   " .. tostring(currentFps) .. " FPS   |   " .. tostring(ping) .. " ms"
 		else
 			break
 		end
@@ -1625,7 +2061,7 @@ end)
 local camera = Workspace.CurrentCamera
 local function updateScale()
 	local viewport = camera and camera.ViewportSize or Vector2.new(1280, 720)
-	local scale = math.min(viewport.X / 660, viewport.Y / 500)
+	local scale = math.min(viewport.X / 720, viewport.Y / 580)
 	uiScale.Scale = clamp(scale, 0.65, 1)
 end
 updateScale()

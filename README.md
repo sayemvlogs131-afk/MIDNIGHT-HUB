@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.0.0**.
+Free, keyless Blox Fruits hub. Version **v1.1.0**.
 
 ## Load
 
@@ -9,9 +9,18 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 Works with Real and most executors that provide `game:HttpGet`, `loadstring`
-and `fireproximityprompt`. Tested place: **Blox Fruits** (`2753915549`).
-The hub also loads in Second Sea (`4442272183`) and Third Sea (`7449423635`)
-for ESP, combat, teleport and server tools.
+and `fireproximityprompt`.
+
+## Seas
+
+| Sea | Place id | Status |
+| --- | --- | --- |
+| First Sea | 2753915549 | Supported |
+| Second Sea | 4442272183 | Supported |
+| Third Sea | 7449423635 | Supported |
+
+The hub detects the sea from `game.PlaceId`, shows it in the header and status
+bar, and uses the matching quest table and island list automatically.
 
 ## Features
 
@@ -21,11 +30,14 @@ for ESP, combat, teleport and server tools.
 - Auto Haki (Buso)
 - Auto Observation (Ken)
 - Auto Allocate Stats: Melee, Defense, Sword, Gun, Demon Fruit
+- Haki shop: Buy Buso Haki, Buy Soru, Buy Ken Haki
 
 ### Farm
-- Auto Farm Level (First Sea quest table, levels 1-700)
+- Auto Farm Level for all three seas (levels 1-2450+)
 - Auto Accept Quest at the correct quest giver
-- Adjustable search range
+- Quest giver is found in `Workspace.NPCs` at runtime, with saved coordinates
+  as a fallback
+- Adjustable search range up to 800 studs
 - Live farm status line
 - Teleport To Current Quest
 - Auto Collect Chests (ProximityPrompt)
@@ -36,6 +48,22 @@ for ESP, combat, teleport and server tools.
 - Optional teleport to the fruit
 - Manual Scan Now
 - Live found-fruit label
+
+### Boss
+- Boss picker with 20 bosses (Diamond, Jeremy, Don Swan, Orbitus, Darkbeard,
+  Dough King, Cake Prince, Kitsune and more)
+- Auto Farm Boss: teleports to the spawned boss and attacks it
+- Teleport To Boss
+- Raid chip picker (20 chips)
+- Auto Buy Raid Chip (Second and Third Sea)
+- Buy Raid Chip through `RaidsNpc`
+- Teleport To Raid Room
+
+### Islands
+- One button per island for the current sea
+- Islands resolve from the live `Workspace.Map` first, then from saved
+  coordinates, so map updates do not break the list
+- First Sea: 13 islands, Second Sea: 10, Third Sea: 14
 
 ### Visuals
 - Player ESP
@@ -62,18 +90,28 @@ for ESP, combat, teleport and server tools.
 - Toggle notifications
 - Version and usage notes
 
+## Interface
+
+- Dark glass window with a purple-to-cyan gradient cap and logo mark
+- Sea pill in the header and a screen watermark
+- Draggable window, active-tab indicator, animated toggles and sliders
+- Status bar with sea, level, beli, FPS and ping
+- Reopen with the `M` button when the window is hidden
+
 ## Notes
 
-- Auto Farm uses the First Sea quest table because the requested place id is
-  `2753915549`. Quest giver positions can move after a game update; use
-  **Farm > Teleport To Current Quest** to check one, and report it.
+- Quest tables cover First Sea (levels 1-699), Second Sea (700-1499) and
+  Third Sea (1500-2450+). Boss entries are not part of the quest chain.
+- Quest giver positions are read from the live NPC folder first. If an NPC
+  is missing, the saved coordinates are used.
+- Island teleports prefer the live map model; the saved coordinates are a
+  fallback and may need refreshing after a large map update.
+- Raid chips are bought with `RaidsNpc`; the raid itself is started in game
+  by talking to the raid summon after the chip is in your inventory.
 - Fruit detection matches loose `Tool` names in `Workspace` against the
   Blox Fruits fruit list.
-- Chest farming uses the chest `ProximityPrompt`; some executors block
-  `fireproximityprompt`, in which case chest farming will not work but the
-  rest of the hub is unaffected.
-- The menu is draggable, scales to small screens, and reopens with the `M`
-  button when hidden.
+- Chest farming uses the chest `ProximityPrompt`; executors that block
+  `fireproximityprompt` cannot collect chests.
 
 ## Disclaimer
 
