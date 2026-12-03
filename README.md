@@ -5,16 +5,21 @@ Free, keyless Blox Fruits hub. Version **v1.2.1**.
 ## Load
 
 ```lua
-loadstring(game:HttpGet("https://github.com/sayemvlogs131-afk/MIDNIGHT-HUB/raw/main/MidnightHub.lua"))()
-```
-
-`raw.githubusercontent.com` can hand an executor a stale cached copy after a
-release; the `github.com/.../raw/main` path above is the reliable one. If your
-executor blocks it, use the jsDelivr mirror:
-
-```lua
 loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/sayemvlogs131-afk/MIDNIGHT-HUB@main/MidnightHub.lua"))()
 ```
+
+Alternate, in case jsDelivr is blocked:
+
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MIDNIGHT-HUB/refs/heads/main/MidnightHub.lua"))()
+```
+
+CDNs cache independently and after a release one of them can still serve the
+previous build for a while. If `Version` in the header is older than the one
+below, wait a few minutes or check which URL serves it:
+`https://cdn.jsdelivr.net/gh/sayemvlogs131-afk/MIDNIGHT-HUB@main/VERSION.txt`.
+The `github.com/.../raw/main` form is the one that goes stale the longest, so
+it is no longer the recommended line.
 
 Works with Real and most executors that provide `game:HttpGet` and
 `loadstring`.

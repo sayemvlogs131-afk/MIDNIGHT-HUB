@@ -2,8 +2,8 @@
 	MIDNIGHT HUB - Blox Fruits
 	Version: 1.2.1
 	Seas: First, Second and Third (auto detected)
-	Load: loadstring(game:HttpGet("https://github.com/sayemvlogs131-afk/MIDNIGHT-HUB/raw/main/MidnightHub.lua"))()
-	Mirror: loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/sayemvlogs131-afk/MIDNIGHT-HUB@main/MidnightHub.lua"))()
+	Load: loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/sayemvlogs131-afk/MIDNIGHT-HUB@main/MidnightHub.lua"))()
+	Alternate: loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MIDNIGHT-HUB/refs/heads/main/MidnightHub.lua"))()
 	Free and keyless. Client-side only. Use at your own risk.
 ]]
 
