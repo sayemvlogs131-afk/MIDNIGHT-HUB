@@ -1,6 +1,35 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.3.0 - 2026-12-03
+-------------------
+Fly travel, bring mobs, attack modes and a protected build.
+
+- Sea table now trusts the real place ids: First Sea 2753915549, Second Sea
+  79091703265657, Third Sea 100117331123089. Other places still fall back to
+  map islands, last spawn point and level.
+- Every teleport flies instead of jumping. Small per-frame steps, zero
+  velocity during the trip, and the position is re-seated for four frames on
+  arrival so physics cannot drag the character back. New teleport cancels the
+  old one; Stop Flight cancels all.
+- Fly Speed slider (200-3000, default 900) and a Fly Teleport switch for the
+  old instant jump.
+- Auto farm and every island or boss teleport use the same flight, so the
+  travel is smooth instead of snapping.
+- Bring Mobs toggle with a range up to 2000 studs plus a Bring Now button. It
+  flies every loaded enemy onto the player every 0.35 seconds.
+- Attack Mode: Melee, Sword or Fruit. The hub equips the right weapon for the
+  mode, activates it on the attack timer, and falls back to any usable weapon
+  when the mode has nothing, so farming never stalls.
+- Attack no longer clicks the mouse when a weapon is equipped; the tool fires
+  directly, so there is no extra animation.
+- GUI animations: rotating accent gradient, pages slide in on tab change,
+  buttons scale on press, window scales and fades on open and hide.
+- The published MidnightHub.lua is now an encrypted payload that decrypts
+  itself in the executor. Readable source is not public.
+- Build is verified: the payload decodes back to the exact source byte for
+  byte through both the bit32 path and the pure-Lua fallback.
+
 v1.2.1 - 2026-12-03
 -------------------
 Window attachment fix.

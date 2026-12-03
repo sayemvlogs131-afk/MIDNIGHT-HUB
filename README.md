@@ -1,158 +1,128 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.2.1**.
+Free, keyless Blox Fruits hub. Version **v1.3.0**.
+
+`MidnightHub.lua` in this repo is a **protected build**: an encrypted payload
+that decrypts itself inside the executor. The readable source is not published
+anywhere, so a copy of this file does not hand anyone the script.
 
 ## Load
-
-```lua
-loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/sayemvlogs131-afk/MIDNIGHT-HUB@main/MidnightHub.lua"))()
-```
-
-Alternate, in case jsDelivr is blocked:
 
 ```lua
 loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MIDNIGHT-HUB/refs/heads/main/MidnightHub.lua"))()
 ```
 
-CDNs cache independently and after a release one of them can still serve the
-previous build for a while. If `Version` in the header is older than the one
-below, wait a few minutes or check which URL serves it:
-`https://cdn.jsdelivr.net/gh/sayemvlogs131-afk/MIDNIGHT-HUB@main/VERSION.txt`.
-The `github.com/.../raw/main` form is the one that goes stale the longest, so
-it is no longer the recommended line.
+That is the only line. There is no key system, no second loader and no extra
+file. If an executor has cached an older copy, add `?v=1.3.0` to the URL or use
+the jsDelivr mirror:
 
-Works with Real and most executors that provide `game:HttpGet` and
-`loadstring`.
+```lua
+loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/sayemvlogs131-afk/MIDNIGHT-HUB@main/MidnightHub.lua"))()
+```
 
 ## Seas
 
-| Sea | Place id | Status |
-| --- | --- | --- |
-| First Sea | 2753915549 | Supported |
-| Second Sea | 4442272183 | Supported |
-| Third Sea | 7449423635 | Supported |
-| Any other Blox Fruits place | auto | Supported |
+| Sea | Place id |
+| --- | --- |
+| First Sea | 2753915549 |
+| Second Sea | 79091703265657 |
+| Third Sea | 100117331123089 |
 
-The hub no longer trusts the place id alone. It works out the sea at load from
-three things, in order:
+These ids are trusted first. Any other Blox Fruits place is worked out from the
+island models in `Workspace.Map`, then `Data.LastSpawnPoint`, then
+`Data.Level`, so alternate and private experiences still land on the right sea.
+The header shows the sea and the Misc tab shows which source decided it.
 
-1. The island models present in `Workspace.Map` (for example `TikiOutpost`,
-   `SubmergedIsland`, `ChocolateIsland` mean Third Sea).
-2. `Player.Data.LastSpawnPoint` / `SpawnPoint`.
-3. `Player.Data.Level` (700+ is Second Sea, 1500+ is Third Sea).
+## Fly travel (no more pull-back)
 
-That means alternate, private or newly published Blox Fruits experiences such
-as place `100117331123089` are detected correctly instead of falling back to
-First Sea. The header and status bar show the detected sea, and the Misc tab
-shows which source decided it.
+Every teleport now **flies** to the target instead of jumping:
 
-## Features
+- the body moves in small per-frame steps at the configured speed
+- velocity is held at zero for the whole trip, so it never falls
+- on arrival the position is re-seated for four frames, which stops the physics
+  correction that used to drag the character back
+- a newer teleport cancels the older one, and `Stop Flight` cancels everything
 
-### Farm
-- Auto Farm Level driven by the game's **own** quest module
-  (`ReplicatedStorage.Quests`), 118 quest entries across all seas
-- The best quest for your level is picked automatically, or choose a quest
-  line yourself from the Quest Line dropdown
-- Auto Accept Quest through `CommF_:InvokeServer("StartQuest", line, index)`
-- Teleports to the quest mob, attacks it, and moves on to the next one
-- If the mob is not spawned yet, walks the hub to the quest island so it
-  streams in
-- Teleport To Quest Mob, Accept Current Quest, Reload Quest Data
-- Auto Collect Chests (`Workspace.ChestModels` and `Workspace`)
-- Live quest and farm status labels
+`Teleport > Fly Speed` goes from 200 to 3000 studs per second (default 900) and
+`Fly Teleport` turns the flight off if you ever want the old instant jump.
+Farming uses the same flight, so the character now travels to mobs smoothly
+instead of snapping.
 
-### Combat
-- Kill Aura with adjustable range and attack delay
-- Auto Attack while farming or bossing
-- Weapon selector plus Equip Best Tool; fighting styles are preferred over
-  swords, and junk items such as `Tool` or masks are skipped
-- Auto Buso (Armament) and Auto Ken (Observation)
-- Buy Buso Haki, Buy Ken Haki, Buy Soru
-- Auto Allocate Stats: Melee, Defense, Sword, Gun, Demon Fruit
+## Attack modes
 
-### Fruit
-- Fruit Sniper: watches Workspace for loose fruit Tools
-- Optional teleport to the fruit
-- Manual Scan Now with a live found-fruit label
-- Buy From Cousin and Check Fruit Stock through `CommF_`
+`Combat > Attack Mode` picks what auto attack swings:
 
-### Boss
-- The boss list is built from the bosses actually loaded in
-  `Workspace.Enemies`, so it never shows a boss that is not there
-- Auto Farm Boss and Teleport To Boss
-- Refresh Boss List
+| Mode | What it equips |
+| --- | --- |
+| Melee | fighting styles first: Godhuman, Sanguine Art, Superhuman, Dragon Talon, Death Step, Sharkman Karate, Electric Claw, Fishman Karate, then melee weapons |
+| Sword | Saber, Dark Blade, Cutlass, Trident, Katana and the rest of the sword list |
+| Fruit | fruit tools (`Dragon-Dragon Fruit`, `Kitsune-Kitsune Fruit`, ...) and anything matching the fruit names |
 
-### Raid
-- 20 raid chips
-- Auto Buy Raid Chip, Buy Raid Chip and Start Raid through `RaidsNpc`
-- Teleport To Raid Room for the current sea
+The weapon is equipped for you and activated on the attack timer. There are no
+extra animations added; the tool just fires. If nothing matches the chosen
+mode, the hub falls back to any usable weapon so farming never stops. A specific
+weapon can still be forced with `Combat > Weapon`.
 
-### Islands
-- Every island button resolves its position from the live
-  `Workspace.Map` model first, then from saved coordinates
-- Third Sea coordinates were re-read from the live game (for example Tiki
-  Outpost is at `-16683, 190, 524` and Submerged Island at `10214, -1734, 9940`,
-  which the old saved list had completely wrong)
-- Rescan Map refreshes the list after you sail somewhere new
+## Bring mobs
 
-### Visuals
-- Player ESP, Mob ESP, Chest ESP, Fruit ESP, Clear ESP
+`Farm > Bring Mobs` flies every enemy inside `Bring Range` onto the player every
+0.35 s, so a whole spawn is farmed at once. `Bring Now` is a one-shot version.
+Range goes up to 2000 studs.
 
-### Teleport
-- Teleport To Cursor
-- Teleport To Player (by name)
-- Teleport To Random Player
-- Walk Speed and Jump Power sliders
-- Server Hop, Rejoin Server, Copy Job ID
+## Farm
 
-### Misc
-- Anti AFK
-- FPS Boost (disables post effects)
-- Reset Character
-- Destroy Hub
-- Session info: place id, sea source, quests loaded
+- Auto Farm Level driven by the game's own `ReplicatedStorage.Quests` (118
+  entries across all seas)
+- the best quest for your level, or a quest line you pick yourself
+- accepts quests with `CommF_:InvokeServer("StartQuest", line, index)`, the same
+  call the game's dialogs use
+- flies to the quest mob, attacks with the chosen mode, then moves on
+- if the mob is not spawned, flies to that quest's island so it streams in
+- Teleport To Quest Mob, Accept Current Quest, Reload Quest Data, Auto Collect
+  Chests, live quest and farm status
 
-### Settings
-- Change Menu Key (default `RightShift`)
-- Notifications toggle
-- Hide Window
+## Other tabs
+
+- **Combat**: Kill Aura, aura range, attack delay, auto attack, weapon and
+  attack mode, auto Buso, auto Ken, haki shop, auto stats
+- **Fruit**: fruit sniper, teleport to fruit, scan, Buy From Cousin, Check Stock
+- **Boss**: bosses built from what is loaded, auto boss farm, teleport, refresh
+- **Raid**: 20 chips, auto buy, buy, start raid, teleport to raid room
+- **Islands**: every island of the current sea from live map pivots, Rescan Map
+- **Visuals**: player, mob, chest and fruit ESP
+- **Teleport**: cursor, player, random player, walk speed, jump power, server
+  hop, rejoin, job id, the fly controls
+- **Misc**: anti AFK, FPS boost, reset, destroy, session info
+- **Settings**: menu key, notifications, hide window
 
 ## Interface
 
-The window was rebuilt in v1.2.0:
+Two-column dark window, 660x486, purple to cyan:
 
-- 660x486 dark panel, purple-to-cyan gradient cap, rounded 14px corners
-- Header with logo mark, name, version, sea pill, level pill, beli pill and
-  close / minimise buttons
-- Sidebar with 10 tabs and an animated accent marker that follows the active
-  tab
-- Cards with section titles, animated toggles, gradient sliders, cycling
-  selects and hover-lit buttons
-- Notifications slide in from the right with a coloured edge and fade out
-- Status bar with sea, mobs in range, quest count, FPS and ping
-- Opens with a short scale and fade animation, then scales to the viewport
-- Hidden window reopens from the floating `M` button
+- header with logo, version, sea pill, level pill, beli pill, close and minimise
+- ten tabs with a sliding accent marker
+- cards with section headings, gradient sliders, cycling selects
+- animated toggles, press feedback on every button, hover glow
+- the top accent bar's gradient rotates the whole time
+- switching tabs slides the page in from the right
+- opening and hiding the window scales and fades it
+- notifications slide in from the right with a coloured edge
+- status bar with sea, mobs in range, quest count, FPS and ping
 
 ## Notes
 
-- Auto farm needs `ReplicatedStorage.Quests` to be replicated. Every Blox
-  Fruits place has it; if it is ever missing the Quest tab says
-  `no quest data` and `Reload Quest Data` rebuilds the list.
-- Quest acceptance uses the same remote the game's own dialogs use, so it
-  works from any distance. Teleporting to the mob still needs the mob to be
-  streamed in, which is why the farm walks to the quest island when nothing
-  matches.
-- Island positions are only known for islands the client has loaded. If an
-  island button is missing, sail closer once and press Rescan Map.
-- Fruit detection matches loose `Tool` names in `Workspace`.
+- Auto farm needs `ReplicatedStorage.Quests`; every Blox Fruits place has it.
+  If it is ever missing the tab says `no quest data`.
+- Mobs must be streamed in before they can be hit. `Bring Mobs` and the island
+  fallback both exist for that reason.
 - Chest farming uses the chest `ProximityPrompt`; executors that block
   `fireproximityprompt` cannot collect chests.
-- Remote spy is not required. The hub uses the game's own quest table and the
-  same remote calls its scripts use, so there is no hook to install.
+- Remote spy is not needed. The hub uses the game's own quest table and the same
+  remote calls its scripts use, so there is no hook to install.
 
 ## Disclaimer
 
-This project is for private use and educational purposes. Using scripts in
-Roblox can violate the Roblox Terms of Use and may get an account banned.
-Use it at your own risk. Midnight Hub is not affiliated with Roblox or with
-the Blox Fruits developers.
+Private and educational use. Using scripts in Roblox can violate the Roblox
+Terms of Use and may get an account banned, and the fly travel and mob bring
+features are exactly the kind of behavior that can. Use it at your own risk.
+Midnight Hub is not affiliated with Roblox or the Blox Fruits developers.
