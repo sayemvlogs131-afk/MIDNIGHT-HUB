@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.1.2**.
+Free, keyless Blox Fruits hub. Version **v1.2.0**.
 
 ## Load
 
@@ -16,8 +16,8 @@ executor blocks it, use the jsDelivr mirror:
 loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/sayemvlogs131-afk/MIDNIGHT-HUB@main/MidnightHub.lua"))()
 ```
 
-Works with Real and most executors that provide `game:HttpGet`, `loadstring`
-and `fireproximityprompt`.
+Works with Real and most executors that provide `game:HttpGet` and
+`loadstring`.
 
 ## Seas
 
@@ -26,106 +26,124 @@ and `fireproximityprompt`.
 | First Sea | 2753915549 | Supported |
 | Second Sea | 4442272183 | Supported |
 | Third Sea | 7449423635 | Supported |
+| Any other Blox Fruits place | auto | Supported |
 
-The hub detects the sea from `game.PlaceId`, shows it in the header and status
-bar, and uses the matching quest table and island list automatically.
+The hub no longer trusts the place id alone. It works out the sea at load from
+three things, in order:
 
-If it is loaded in any other place it still builds the window in preview mode:
-the header shows `NO SEA`, the status bar shows `PREVIEW`, and game features
-stay idle until you join Blox Fruits. Private or alternate Blox Fruits
-experiences that expose `ReplicatedStorage.Remotes.CommF_` are detected as
-Blox Fruits and use the First Sea table by default.
+1. The island models present in `Workspace.Map` (for example `TikiOutpost`,
+   `SubmergedIsland`, `ChocolateIsland` mean Third Sea).
+2. `Player.Data.LastSpawnPoint` / `SpawnPoint`.
+3. `Player.Data.Level` (700+ is Second Sea, 1500+ is Third Sea).
+
+That means alternate, private or newly published Blox Fruits experiences such
+as place `100117331123089` are detected correctly instead of falling back to
+First Sea. The header and status bar show the detected sea, and the Misc tab
+shows which source decided it.
 
 ## Features
 
+### Farm
+- Auto Farm Level driven by the game's **own** quest module
+  (`ReplicatedStorage.Quests`), 118 quest entries across all seas
+- The best quest for your level is picked automatically, or choose a quest
+  line yourself from the Quest Line dropdown
+- Auto Accept Quest through `CommF_:InvokeServer("StartQuest", line, index)`
+- Teleports to the quest mob, attacks it, and moves on to the next one
+- If the mob is not spawned yet, walks the hub to the quest island so it
+  streams in
+- Teleport To Quest Mob, Accept Current Quest, Reload Quest Data
+- Auto Collect Chests (`Workspace.ChestModels` and `Workspace`)
+- Live quest and farm status labels
+
 ### Combat
 - Kill Aura with adjustable range and attack delay
-- Auto Attack while farming
-- Auto Haki (Buso)
-- Auto Observation (Ken)
+- Auto Attack while farming or bossing
+- Weapon selector plus Equip Best Tool; fighting styles are preferred over
+  swords, and junk items such as `Tool` or masks are skipped
+- Auto Buso (Armament) and Auto Ken (Observation)
+- Buy Buso Haki, Buy Ken Haki, Buy Soru
 - Auto Allocate Stats: Melee, Defense, Sword, Gun, Demon Fruit
-- Haki shop: Buy Buso Haki, Buy Soru, Buy Ken Haki
 
-### Farm
-- Auto Farm Level for all three seas (levels 1-2450+)
-- Auto Accept Quest at the correct quest giver
-- Quest giver is found in `Workspace.NPCs` at runtime, with saved coordinates
-  as a fallback
-- Adjustable search range up to 800 studs
-- Live farm status line
-- Teleport To Current Quest
-- Auto Collect Chests (ProximityPrompt)
-- Bring Mobs
-
-### Fruits
+### Fruit
 - Fruit Sniper: watches Workspace for loose fruit Tools
 - Optional teleport to the fruit
-- Manual Scan Now
-- Live found-fruit label
+- Manual Scan Now with a live found-fruit label
+- Buy From Cousin and Check Fruit Stock through `CommF_`
 
 ### Boss
-- Boss picker with 20 bosses (Diamond, Jeremy, Don Swan, Orbitus, Darkbeard,
-  Dough King, Cake Prince, Kitsune and more)
-- Auto Farm Boss: teleports to the spawned boss and attacks it
-- Teleport To Boss
-- Raid chip picker (20 chips)
-- Auto Buy Raid Chip (Second and Third Sea)
-- Buy Raid Chip through `RaidsNpc`
-- Teleport To Raid Room
+- The boss list is built from the bosses actually loaded in
+  `Workspace.Enemies`, so it never shows a boss that is not there
+- Auto Farm Boss and Teleport To Boss
+- Refresh Boss List
+
+### Raid
+- 20 raid chips
+- Auto Buy Raid Chip, Buy Raid Chip and Start Raid through `RaidsNpc`
+- Teleport To Raid Room for the current sea
 
 ### Islands
-- One button per island for the current sea
-- Islands resolve from the live `Workspace.Map` first, then from saved
-  coordinates, so map updates do not break the list
-- First Sea: 13 islands, Second Sea: 10, Third Sea: 14
+- Every island button resolves its position from the live
+  `Workspace.Map` model first, then from saved coordinates
+- Third Sea coordinates were re-read from the live game (for example Tiki
+  Outpost is at `-16683, 190, 524` and Submerged Island at `10214, -1734, 9940`,
+  which the old saved list had completely wrong)
+- Rescan Map refreshes the list after you sail somewhere new
 
 ### Visuals
-- Player ESP
-- Chest ESP
-- Fruit ESP
-- Clear ESP
+- Player ESP, Mob ESP, Chest ESP, Fruit ESP, Clear ESP
 
 ### Teleport
 - Teleport To Cursor
 - Teleport To Player (by name)
 - Teleport To Random Player
-- Server Hop
-- Rejoin Server
-- Copy Job ID
+- Walk Speed and Jump Power sliders
+- Server Hop, Rejoin Server, Copy Job ID
 
 ### Misc
 - Anti AFK
 - FPS Boost (disables post effects)
 - Reset Character
 - Destroy Hub
+- Session info: place id, sea source, quests loaded
 
 ### Settings
 - Change Menu Key (default `RightShift`)
-- Toggle notifications
-- Version and usage notes
+- Notifications toggle
+- Hide Window
 
 ## Interface
 
-- Dark glass window with a purple-to-cyan gradient cap and logo mark
-- Sea pill in the header and a screen watermark
-- Draggable window, active-tab indicator, animated toggles and sliders
-- Status bar with sea, level, beli, FPS and ping
-- Reopen with the `M` button when the window is hidden
+The window was rebuilt in v1.2.0:
+
+- 660x486 dark panel, purple-to-cyan gradient cap, rounded 14px corners
+- Header with logo mark, name, version, sea pill, level pill, beli pill and
+  close / minimise buttons
+- Sidebar with 10 tabs and an animated accent marker that follows the active
+  tab
+- Cards with section titles, animated toggles, gradient sliders, cycling
+  selects and hover-lit buttons
+- Notifications slide in from the right with a coloured edge and fade out
+- Status bar with sea, mobs in range, quest count, FPS and ping
+- Opens with a short scale and fade animation, then scales to the viewport
+- Hidden window reopens from the floating `M` button
 
 ## Notes
 
-- Quest tables cover First Sea (levels 1-699), Second Sea (700-1499) and
-  Third Sea (1500-2450+). Boss entries are not part of the quest chain.
-- Quest giver positions are read from the live NPC folder first. If an NPC
-  is missing, the saved coordinates are used.
-- Island teleports prefer the live map model; the saved coordinates are a
-  fallback and may need refreshing after a large map update.
-- Raid chips are bought with `RaidsNpc`; the raid itself is started in game
-  by talking to the raid summon after the chip is in your inventory.
-- Fruit detection matches loose `Tool` names in `Workspace` against the
-  Blox Fruits fruit list.
+- Auto farm needs `ReplicatedStorage.Quests` to be replicated. Every Blox
+  Fruits place has it; if it is ever missing the Quest tab says
+  `no quest data` and `Reload Quest Data` rebuilds the list.
+- Quest acceptance uses the same remote the game's own dialogs use, so it
+  works from any distance. Teleporting to the mob still needs the mob to be
+  streamed in, which is why the farm walks to the quest island when nothing
+  matches.
+- Island positions are only known for islands the client has loaded. If an
+  island button is missing, sail closer once and press Rescan Map.
+- Fruit detection matches loose `Tool` names in `Workspace`.
 - Chest farming uses the chest `ProximityPrompt`; executors that block
   `fireproximityprompt` cannot collect chests.
+- Remote spy is not required. The hub uses the game's own quest table and the
+  same remote calls its scripts use, so there is no hook to install.
 
 ## Disclaimer
 

@@ -1,6 +1,41 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.2.0 - 2026-12-03
+-------------------
+Third Sea rebuild. Everything is driven by live game data, and the GUI was
+rebuilt from scratch.
+
+- New sea detection. The hub reads Workspace.Map island models, then
+  Data.LastSpawnPoint, then Data.Level, and only falls back to PlaceId last.
+  This is the actual reason nothing worked on Third Sea place 100117331123089:
+  the old build did not know the place id there, defaulted to First Sea, and
+  loaded the First Sea quest and island tables on a Third Sea map.
+- Quests are no longer hardcoded. The hub requires ReplicatedStorage.Quests
+  and builds 118 quest entries from it, so it follows every game update.
+- Quest acceptance uses the same StartQuest call the game's own dialogs use.
+- Auto farm now teleports to the quest mob, attacks, and falls back to the
+  quest island when the mob is not streamed in yet.
+- Quest Line dropdown, Reload Quest Data, Teleport To Quest Mob and Accept
+  Current Quest.
+- Islands are resolved from live Workspace.Map pivots first. All Third Sea
+  saved coordinates were re-read from the live game; several were wrong by
+  thousands of studs (Tiki Outpost, Submerged Island). Rescan Map re-reads
+  them after you sail somewhere new.
+- Weapon selector plus Equip Best Tool. The old build equipped the first tool
+  in the backpack, which on a real account was a junk item named Tool, so
+  nothing ever took damage.
+- Boss list is built from the bosses actually loaded in Workspace.Enemies.
+- Fruit shop tools: Buy From Cousin, Check Fruit Stock.
+- Mob ESP, Walk Speed and Jump Power sliders.
+- Removed the broken Bring Mobs button, which moved server-owned models and
+  had no effect.
+- GUI rebuilt: new header with sea, level and beli pills, animated tab marker,
+  card sections, gradient sliders, slide-in notifications, open animation and
+  a reworked status bar.
+- Verified live in Third Sea: GUI builds with 10 tabs, sea reads SEA 3, 118
+  quests load, auto farm accepts the level 2675 quest and moves to the mob.
+
 v1.1.2 - 2026-12-02
 -------------------
 Published build of the GUI and detection fix.
