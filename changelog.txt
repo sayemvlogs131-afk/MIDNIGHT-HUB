@@ -1,6 +1,34 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.3.2 - 2026-12-03
+-------------------
+First simulated run of the whole hub, plus four new things.
+
+TESTED: the hub was loaded in a mocked Roblox environment with a character, a
+backpack holding a sword, a fruit and a fighting style, three mobs, two map
+islands and a quest module. 90 buttons were clicked one by one and every
+background loop was driven for 40 frames:
+- window built, all 90 buttons clicked with zero runtime errors
+- quest lookup resolved Lv 1000 Ocean Prophet from the fake quest table
+- farm reached "Farming: Ocean Prophet", kill aura fired, ESP created three
+  highlights
+- attack mode cycled Melee, Sword and Fruit without error
+- fly teleport, waypoint save/go, coordinate parse and destroy all clean
+What the run did NOT prove: anything about a real client (rendering, executor,
+anti-cheat) - still untested.
+
+NEW:
+- Teleport > Waypoints: Save Waypoint Here, Go To Waypoint, Clear Waypoint, and
+  a coordinates box that accepts "1024, 120, -338".
+- Teleport To Nearest Mob in Farm Actions, so a quest mob behind you is one click
+  away instead of a quest-line walk.
+- Farm > Session: server time and mobs that died while farming, with a reset
+  button. Counts while Auto Farm, Boss Farm or Kill Aura is on.
+- _G.MIDNIGHT_HUB_STATS() for debugging, next to the existing state and destroy
+  handles.
+- Every teleport added here uses the fly path, so Fly Speed and Stop Flight apply.
+
 v1.3.1 - 2026-12-03
 -------------------
 Cleanup pass and a much harder protected build.

@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.3.1**.
+Free, keyless Blox Fruits hub. Version **v1.3.2**.
 
 `MidnightHub.lua` in this repo is a **protected build**: an encrypted payload
 that decrypts itself inside the executor. The readable source is not published
@@ -99,6 +99,12 @@ Range goes up to 2000 studs.
 - if the mob is not spawned, flies to that quest's island so it streams in
 - Teleport To Quest Mob, Accept Current Quest, Reload Quest Data, Auto Collect
   Chests, live quest and farm status
+- Teleport To Nearest Mob flies you to the closest loaded enemy, which is faster
+  than the quest walk when the spawn is behind you
+- Session card: time in this server and how many mobs died while farming, with a
+  reset button. The count runs while Auto Farm, Boss Farm or Kill Aura is on. A
+  mob that streams out of range counts too, because the client cannot tell a kill
+  from a despawn.
 
 ## Other tabs
 
@@ -109,8 +115,9 @@ Range goes up to 2000 studs.
 - **Raid**: 20 chips, auto buy, buy, start raid, teleport to raid room
 - **Islands**: every island of the current sea from live map pivots, Rescan Map
 - **Visuals**: player, mob, chest and fruit ESP
-- **Teleport**: cursor, player, random player, walk speed, jump power, server
-  hop, rejoin, job id, the fly controls
+- **Teleport**: cursor, saved waypoint (save / go / clear), coordinates box
+  (`1024, 120, -338`), player, random player, walk speed, jump power, server hop,
+  rejoin, job id, the fly controls
 - **Misc**: anti AFK, FPS boost, reset, destroy, session info
 - **Settings**: menu key, notifications, hide window
 
@@ -140,6 +147,8 @@ Two-column dark window, 660x486, purple to cyan:
   remote calls its scripts use, so there is no hook to install.
 - Unpacking the protected build costs about 0.25 s once, at load time, and nothing
   afterwards (measured in plain Lua 5.4 with native integer bit ops).
+- `_G.MIDNIGHT_HUB_STATS()` returns the session kill count and elapsed seconds,
+  next to `_G.MIDNIGHT_HUB_STATE` and `_G.MIDNIGHT_HUB_DESTROY`.
 
 ## Disclaimer
 
