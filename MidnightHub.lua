@@ -1,6 +1,6 @@
 --[[
 	MIDNIGHT HUB - Blox Fruits
-	Version: 1.2.0
+	Version: 1.2.1
 	Seas: First, Second and Third (auto detected)
 	Load: loadstring(game:HttpGet("https://github.com/sayemvlogs131-afk/MIDNIGHT-HUB/raw/main/MidnightHub.lua"))()
 	Mirror: loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/sayemvlogs131-afk/MIDNIGHT-HUB@main/MidnightHub.lua"))()
@@ -23,7 +23,7 @@ local Workspace = game:GetService("Workspace")
 local VirtualUser = game:GetService("VirtualUser")
 
 local LocalPlayer = Players.LocalPlayer
-local VERSION = "1.2.0"
+local VERSION = "1.2.1"
 
 --====================================================================
 -- THEME
@@ -732,36 +732,55 @@ end
 -- GUI
 --====================================================================
 
-local function guiParent()
-	local ok, hui = pcall(function()
-		return gethui and gethui()
-	end)
-	if ok and hui then
-		return hui
-	end
-	local coreOk, coreGui = pcall(function()
-		return game:GetService("CoreGui")
-	end)
-	if coreOk and coreGui then
-		return coreGui
-	end
-	return LocalPlayer:WaitForChild("PlayerGui")
-end
-
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "MidnightHub"
 screenGui.ResetOnSpawn = false
 screenGui.IgnoreGuiInset = true
 screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 screenGui.DisplayOrder = 99999
-local parentOk = pcall(function()
-	screenGui.Parent = guiParent()
-end)
-if not parentOk or not screenGui.Parent then
+
+-- Parent the window, then check it really landed somewhere drawable. Some
+-- executors hand out a hidden container that silently refuses children, which
+-- is how a hub ends up running with no visible window.
+local function attachGui()
+	local candidates = {}
 	pcall(function()
-		screenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+		if gethui then
+			candidates[#candidates + 1] = gethui()
+		end
 	end)
+	pcall(function()
+		candidates[#candidates + 1] = LocalPlayer:WaitForChild("PlayerGui", 5)
+	end)
+	pcall(function()
+		candidates[#candidates + 1] = game:GetService("CoreGui")
+	end)
+	for _, container in ipairs(candidates) do
+		if container then
+			pcall(function()
+				screenGui.Parent = container
+			end)
+			if screenGui.Parent == container then
+				return container
+			end
+		end
+	end
+	return nil
 end
+
+local guiContainer = attachGui()
+
+task.spawn(function()
+	for _ = 1, 20 do
+		task.wait(0.5)
+		if destroyed then
+			return
+		end
+		if not screenGui.Parent then
+			guiContainer = attachGui()
+		end
+	end
+end)
 
 -- notifications -------------------------------------------------------
 

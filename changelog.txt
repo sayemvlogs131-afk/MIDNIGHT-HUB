@@ -1,6 +1,20 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.2.1 - 2026-12-03
+-------------------
+Window attachment fix.
+
+- The ScreenGui is now parented, then checked. If the container silently
+  refused the child the window used to run with no parent at all, which looks
+  exactly like "the GUI is broken". The hub now tries the executor hidden
+  container, then PlayerGui, then CoreGui, and keeps the first container that
+  really holds the window.
+- A background retry re-attaches the window if it ever loses its parent, for
+  the first 10 seconds after load.
+- Verified in two different places: the window ends up 660x486, visible,
+  with all 10 tabs and the new Weapon row on Combat.
+
 v1.2.0 - 2026-12-03
 -------------------
 Third Sea rebuild. Everything is driven by live game data, and the GUI was

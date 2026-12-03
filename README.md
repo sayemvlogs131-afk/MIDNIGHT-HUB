@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.2.0**.
+Free, keyless Blox Fruits hub. Version **v1.2.1**.
 
 ## Load
 
