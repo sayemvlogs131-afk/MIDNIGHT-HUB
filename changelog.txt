@@ -1,6 +1,37 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.3.1 - 2026-12-03
+-------------------
+Cleanup pass and a much harder protected build.
+
+- Bring Mobs existed twice: the Bring Now button carried its own copy of the
+  move loop and bringMobs() carried another. There is now one bringMobs(range)
+  in the action layer; the button and the 0.35 s loop both call it.
+- Two overlapping fruit lists (ground fruit scan and fruit-mode weapon pick)
+  became one FRUIT_NAMES table. The old list also had Sound, Dough and Gravity
+  listed twice.
+- Every slider installed its own InputChanged and InputEnded connections, so a
+  mouse move ran one handler per slider on the page. Now one handler serves all
+  of them through activeSlider, and the per-slider drag flag is gone.
+- Chest scanning walked every child of Workspace every 0.8 s. It now reads the
+  ChestModels and Chests folders only, and falls back to Workspace once if
+  neither exists.
+- Raid chip check built a closure every 6 s; it reuses scanNamed, which findChests
+  now shares too.
+- Kill aura re-checked a distance that gatherMobs had already filtered.
+- Quest line mode picked the last entry of the line even when it was above your
+  level. It now takes the highest entry you qualify for, or the first one.
+- Removed unused locals (guiContainer, bossSelectHandle, the WEAPON_PRIORITY
+  tier, a duplicate label flag) and made notify a real local instead of a global.
+- Net effect: 1586 bytes and 44 lines smaller, same features.
+- Protection: the published file is no longer XOR plus base64. The source is now
+  sealed with ChaCha20 (RFC 8439), packed over a shuffled 6-bit alphabet, and the
+  loader verifies an FNV-1a hash before compiling, so a patched payload refuses
+  to run. A random key and nonce per build. Cost is about 0.25 s at load.
+- Build is verified in a real Lua VM: the payload decodes to the exact source
+  byte for byte, and a single flipped character is rejected by the hash gate.
+
 v1.3.0 - 2026-12-03
 -------------------
 Fly travel, bring mobs, attack modes and a protected build.

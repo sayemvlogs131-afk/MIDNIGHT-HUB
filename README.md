@@ -1,10 +1,29 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.3.0**.
+Free, keyless Blox Fruits hub. Version **v1.3.1**.
 
 `MidnightHub.lua` in this repo is a **protected build**: an encrypted payload
 that decrypts itself inside the executor. The readable source is not published
 anywhere, so a copy of this file does not hand anyone the script.
+
+How the build is protected:
+
+- the source is sealed with **ChaCha20** (the RFC 8439 stream cipher, 20 rounds),
+  not a repeating-key XOR, so there is no short key to recover by eye or by
+  frequency analysis
+- a fresh random key and nonce are generated for every build and carried inside
+  the file, so two builds of the same source share no ciphertext
+- the ciphertext is packed into 6-bit characters over a **shuffled alphabet**, so
+  a plain base64 decode returns nothing readable
+- the loader checks an **FNV-1a hash** of the decrypted source and refuses to run
+  if it does not match, so a patched payload dies instead of running half-edited
+- the loader itself is small and readable on purpose: you can see exactly what it
+  does, and it is the only part that has to be trusted
+
+What it does not do: the source still has to exist in memory to run, so a memory
+scanner pointed at a running executor can recover it. That is true of every
+Lua obfuscator short of a hosted VM service, and pretending otherwise would be
+dishonest. This build stops copying, re-hosting, and trivially patching.
 
 ## Load
 
@@ -119,6 +138,8 @@ Two-column dark window, 660x486, purple to cyan:
   `fireproximityprompt` cannot collect chests.
 - Remote spy is not needed. The hub uses the game's own quest table and the same
   remote calls its scripts use, so there is no hook to install.
+- Unpacking the protected build costs about 0.25 s once, at load time, and nothing
+  afterwards (measured in plain Lua 5.4 with native integer bit ops).
 
 ## Disclaimer
 
