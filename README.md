@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.4.1**.
+Free, keyless Blox Fruits hub. Version **v1.4.2**.
 
 `MidnightHub.lua` in this repo is a **protected build**: an encrypted payload
 that decrypts itself inside the executor. The readable source is not published
