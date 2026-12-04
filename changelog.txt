@@ -1,6 +1,42 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.4.4 - 2026-12-04
+-------------------
+Island travel resolves from the live map and lands on the ground.
+
+ISLANDS
+- Island teleports used the map model pivot directly. A Blox Fruits map model
+  pivot can sit at the world origin, inside terrain or high above the island,
+  which is why the flight stopped in the air or over water. Every island point is
+  now projected onto real ground with a downward ray (400 studs up, 800 down) and
+  the hit point plus 4 studs is the target.
+- Name matching rewritten: exact name first, then a name starting with the alias,
+  then one containing it. Aliases shorter than 4 characters are skipped, so short
+  fragments cannot grab the wrong island.
+- A model point within 200 studs of the world origin, or more than 25000 studs
+  from the saved coordinate, is rejected and the saved coordinate is used.
+- Two stage landing: after the flight starts the hub keeps looking for the island
+  model for 10 seconds and, when it streams in, flies the last stretch onto the
+  real surface instead of stopping at the coarse point.
+- Great Tree had NO saved position, so its button did nothing unless the map was
+  loaded. It now has 2276, 25, -6490.
+- Floating Turtle (5446, 601, 749) and Castle on the Sea (2180, 27, -6741) were
+  pointing at water/other islands; corrected to -12460, 375, -7550 and
+  -5050, 315, -3150.
+- New static check over all seas: 39 islands, every entry has a real Vector3, no
+  duplicate labels per sea, and all 48 quest-to-island links point at an existing
+  island label.
+
+VERIFIED
+- Island button in the mock: flight from 83 studs away ended 3.7 studs from the
+  resolved surface point at the right height, 0 runtime errors, clean destroy.
+- Boss fallback still works: "Farming: Diamond Pirate (no Ocean Prophet)".
+- Payload round-trips byte for byte and rejects tampering.
+- NOT verified in a live client: whether every map model exposes a usable pivot
+  and whether the 400/800 stud ray finds ground on every island (tall trees, sky
+  islands). Check a few islands per sea in game.
+
 v1.4.3 - 2026-12-04
 -------------------
 Boss quest with no boss falls back to normal NPCs.

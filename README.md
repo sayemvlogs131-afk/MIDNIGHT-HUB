@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.4.3**.
+Free, keyless Blox Fruits hub. Version **v1.4.4**.
 
 `MidnightHub.lua` in this repo is a **protected build**: an encrypted payload
 that decrypts itself inside the executor. The readable source is not published
@@ -180,6 +180,31 @@ Range goes up to 2000 studs.
   mob that streams out of range counts too, because the client cannot tell a kill
   from a despawn.
 
+## Island travel
+
+Every island button flies you to a point that is **projected onto real ground**:
+
+- the island is found in `Workspace.Map` by name (exact, then starts with, then
+  contains; aliases under 4 characters are ignored so short names cannot grab the
+  wrong island)
+- the model's pivot is **not** trusted as a landing point. A ray is cast from 400
+  studs above it straight down 800 studs, and the hit point plus 4 studs is the
+  target, so you land on the surface instead of in the air, inside a hill or in
+  the sea
+- a pivot within 200 studs of the world origin, or more than 25000 studs from the
+  saved coordinate, is thrown away and the saved coordinate is used, because some
+  map models report their pivot at (0, 0, 0)
+- if the island is not streamed in yet, the saved coordinate is used, and for the
+  next 10 seconds the hub keeps looking for the model: the moment it appears it
+  flies the last stretch onto the real surface. That is the "two stage" landing
+- saved coordinates are only a fallback and they are coarse. Great Tree had none
+  at all (so the button did nothing), Floating Turtle and Castle on the Sea were
+  pointing at other islands' spots; all three are fixed
+
+A static check runs over all three seas: 39 islands, every entry with a real
+position, no duplicate labels per sea, and all 48 quest-to-island links pointing at
+an island that exists.
+
 ## Other tabs
 
 - **Combat**: Kill Aura, aura range, attack delay, auto attack, weapon and
@@ -187,7 +212,8 @@ Range goes up to 2000 studs.
 - **Fruit**: fruit sniper, teleport to fruit, scan, Buy From Cousin, Check Stock
 - **Boss**: bosses built from what is loaded, auto boss farm, teleport, refresh
 - **Raid**: 20 chips, auto buy, buy, start raid, teleport to raid room
-- **Islands**: every island of the current sea from live map pivots, Rescan Map
+- **Islands**: every island of the current sea, Rescan Map. See below for how the
+  landing point is chosen
 - **Visuals**: player, mob, chest and fruit ESP
 - **Teleport**: cursor, saved waypoint (save / go / clear), coordinates box
   (`1024, 120, -338`), player, random player, walk speed, jump power, server hop,
