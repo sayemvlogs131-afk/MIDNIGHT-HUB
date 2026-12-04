@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.3.3**.
+Free, keyless Blox Fruits hub. Version **v1.4.0**.
 
 `MidnightHub.lua` in this repo is a **protected build**: an encrypted payload
 that decrypts itself inside the executor. The readable source is not published
@@ -62,12 +62,12 @@ Every teleport now **flies** to the target instead of jumping:
   correction that used to drag the character back
 - a newer teleport cancels the older one, and `Stop Flight` cancels everything
 
-`Teleport > Fly Speed` runs 40 to 400 studs per second (default 180) and
-`Teleport > Travel Mode` picks how the trip is made:
+`Teleport > Fly Speed` runs 40 to **300** studs per second (default 180, hard
+maximum 300) and `Teleport > Travel Mode` picks how the trip is made:
 
 | Mode | How it moves |
 | --- | --- |
-| Auto (default) | velocity flight under 400 studs, short hops beyond that |
+| Auto (default) | velocity flight, 80-stud hops only on trips over 400 studs |
 | Fly | velocity only: the server sees a character that is moving, so there is nothing to snap back |
 | Hop | chained 80-stud steps of the whole character, for long island trips |
 
@@ -98,15 +98,24 @@ the mouse button, not from `Tool:Activate`. `Activate` is kept as the fallback f
 clients that ignore synthetic clicks, and the click respects `Attack Delay` so it
 cannot outrun the weapon's own cooldown.
 
-The weapon is equipped for you and activated on the attack timer. There are no
-extra animations added; the tool just fires. If nothing matches the chosen
-mode, the hub falls back to any usable weapon so farming never stops. A specific
-weapon can still be forced with `Combat > Weapon`.
+The weapon is equipped for you and clicked on the attack timer. There are no
+extra animations added; the tool just fires. If nothing matches the chosen mode
+nothing is swung - there is no cross-mode fallback - so Melee can never pick up a
+fruit or a gun. A specific weapon can still be forced with `Combat > Weapon`.
 
 ## Bring mobs
 
-`Farm > Bring Mobs` flies every enemy inside `Bring Range` onto the player every
-0.35 s, so a whole spawn is farmed at once. `Bring Now` is a one-shot version.
+`Farm > Bring Mobs` pulls mobs onto the player, but only when it is useful:
+
+- while Auto Farm is running it brings **only the NPC of the current quest** and
+  leaves every other mob where the game put it, so farming one quest never drags
+  the whole spawn on top of you
+- it waits 1.5 s between pulls while farming (0.6 s when you use it by hand), and
+  a mob already within 8 studs is not touched again, which is what used to make
+  the screen shake
+- with Auto Farm off it brings whatever is inside `Bring Range`, as before
+- `Bring Now` is a one-shot version and follows the same targeting rule
+
 Range goes up to 2000 studs.
 
 ## Farm
@@ -117,6 +126,11 @@ Range goes up to 2000 studs.
 - accepts quests with `CommF_:InvokeServer("StartQuest", line, index)`, the same
   call the game's dialogs use
 - flies to the quest mob, attacks with the chosen mode, then moves on
+- **NoClip while farming**: with `Farm > Farm NoClip` on (the default) every
+  part of the character stops colliding while Auto Farm is farming, so walls,
+  terrain and the mob pile cannot block the approach. It is released again the
+  moment farming stops or the toggle is switched off, and re-applied after a
+  respawn
 - if the mob is not spawned, flies to that quest's island so it streams in
 - Teleport To Quest Mob, Accept Current Quest, Reload Quest Data, Auto Collect
   Chests, live quest and farm status
@@ -138,14 +152,35 @@ Range goes up to 2000 studs.
 - **Visuals**: player, mob, chest and fruit ESP
 - **Teleport**: cursor, saved waypoint (save / go / clear), coordinates box
   (`1024, 120, -338`), player, random player, walk speed, jump power, server hop,
-  rejoin, job id, the fly controls
+  rejoin, job id, the fly controls and `Reset Speeds`
+
+### Speed limits
+
+Every speed control is clamped in one place, so a slider, the flight engine and
+the character can never disagree:
+
+| Setting | Range | Default |
+| --- | --- | --- |
+| Walk Speed | 16 - 300 | 16 |
+| Jump Power | 50 - 300 | 50 |
+| Fly Speed | 40 - 300 | 180 |
+
+A one-second sync loop pushes the slider values onto the humanoid (including
+after a respawn), which is what stops the "slider says 300, character moves at
+16" drift. `Reset Speeds` puts all three back to the defaults.
 - **Misc**: anti AFK, FPS boost, reset, destroy, session info
 - **Settings**: menu key, notifications, hide window
 
 ## Interface
 
-Two-column dark window, 660x486, purple to cyan:
+Two-column dark window, purple to cyan, with the hub artwork behind the content
+(darkened so text stays readable) and the logo in the header badge and inside the
+floating reopen button.
 
+- responsive: the window is 660x486 on a desktop and 600x470 on a small screen,
+  and a fit-to-viewport scale keeps it fully on screen down to a 0.5x phone
+  viewport, so nothing is ever cut off. On compact screens rows, buttons and tabs
+  grow from 29-30 px to 32-34 px so they can be tapped
 - header with logo, version, sea pill, level pill, beli pill, close and minimise
 - ten tabs with a sliding accent marker
 - cards with section headings, gradient sliders, cycling selects

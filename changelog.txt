@@ -1,6 +1,55 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.4.0 - 2026-12-04
+-------------------
+Artwork, farm targeting, NoClip and speed limits.
+
+GUI
+- Window background uses the hub artwork (asset 86370009288018) behind the whole
+  window, under a dark wash so every label stays readable.
+- The logo (asset 101458886865540) is in the header badge and centred inside the
+  floating reopen button, which is now 52 px and grows slightly on hover.
+- Responsive layout: the window is 660x486 on desktop and 600x470 on a compact
+  screen, and the fit-to-viewport scale accounts for height as well as width
+  (down to 0.5x), so the panel cannot be clipped on a phone or tablet. Compact
+  screens get 32-34 px rows, buttons and tabs instead of 29-30 px.
+
+FARM
+- Farm NoClip toggle (default on): all character parts stop colliding while Auto
+  Farm is farming, and collide again the moment it stops. Re-applied after a
+  respawn, because a new character comes back with collisions on.
+- Bring is targeted: while Auto Farm runs, only the current quest NPC is pulled.
+  Other mobs are left alone instead of being dumped on the player.
+- Bring is throttled: 1.5 s between pulls while farming, 0.6 s by hand, and mobs
+  already within 8 studs are skipped. That removes the constant re-placing that
+  made the screen shake.
+- Bring Now follows the same rule and reports which NPC it fetched.
+
+SPEED
+- Walk Speed 16-300, Jump Power 50-300, Fly Speed 40-300, all clamped through one
+  helper, so a slider cannot set a value the movement code will not accept.
+- Fly Speed maximum is 300 (was 400).
+- New one-second sync loop pushes the slider values onto the humanoid, including
+  after a respawn, so the control and the real speed stay together.
+- New Reset Speeds button: walk 16, jump 50, fly 180.
+
+FIXES
+- The chunk had grown to Luau's 200 local limit while adding these features (it
+  failed to load at all); the new constants now live in shared tables.
+- Removed the "fall back to any weapon" line from the attack documentation; the
+  fallback itself was already gone in v1.3.3.
+
+VERIFIED
+- Loads with 93 buttons, 0 runtime errors, clean destroy in the mock.
+- Targeted bring: quest mob pulled to 0 studs while an unrelated mob 800 studs
+  away was not moved. NoClip: colliding parts 1 -> 0 while farming, 1 -> 1 after
+  switching farming off. Walk speed synced at 16.
+- Payload round-trips byte for byte and rejects tampering.
+- NOT verified in a live Roblox client: no executor or game session was available
+  here, so the artwork, the responsive scale on a real phone, and the M1 against
+  real Blox Fruits weapons still need a hands-on test.
+
 v1.3.3 - 2026-12-03
 -------------------
 Flight stopped rubber-banding and the M1 actually swings.
