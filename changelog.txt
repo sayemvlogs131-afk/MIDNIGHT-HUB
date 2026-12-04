@@ -1,6 +1,30 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.4.3 - 2026-12-04
+-------------------
+Boss quest with no boss falls back to normal NPCs.
+
+FARM
+- If the quest NPC is not inside Farm Range after 8 seconds, the hub now farms
+  the nearest living normal enemy in range instead of standing still waiting,
+  and the status reads "Farming: <npc> (no <boss>)".
+- The island jump only happens inside that 8 second window, so the hub stops
+  flying away from the NPCs it just found.
+- The fallback never picks a boss: enemies with 2000+ max health are excluded,
+  and the quest target itself is excluded.
+- The quest target is re-checked every tick, so when the boss finally spawns the
+  hub goes back to it automatically without a reset.
+- Bring follows the fallback: it pulls the NPC that is actually being farmed.
+
+VERIFIED
+- Mock: quest NPC removed from the world with a normal mob available ->
+  status "Farming: Diamond Pirate (no Ocean Prophet)", 0 runtime errors, clean
+  destroy. The high-health mob was correctly skipped as a fallback.
+- Payload round-trips byte for byte and rejects tampering.
+- NOT verified in a live client: the 8 second wait and real boss spawn timing are
+  game-side behaviour.
+
 v1.4.2 - 2026-12-04
 -------------------
 Farm NoClip for the whole session, a floor guard, and a click diagnostic.

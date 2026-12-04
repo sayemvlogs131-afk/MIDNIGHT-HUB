@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.4.2**.
+Free, keyless Blox Fruits hub. Version **v1.4.3**.
 
 `MidnightHub.lua` in this repo is a **protected build**: an encrypted payload
 that decrypts itself inside the executor. The readable source is not published
@@ -165,6 +165,12 @@ Range goes up to 2000 studs.
   on the ground underneath it, so it cannot sink through the map. Released the
   moment Auto Farm stops, and re-applied after a respawn
 - if the mob is not spawned, flies to that quest's island so it streams in
+- **boss quest with no boss**: when the quest target is not in range after 8
+  seconds, the hub farms the nearest living **normal** NPC instead of standing
+  there, and the status reads `Farming: <npc> (no <boss>)`. Enemies with 2000+
+  max health are never picked as the fallback, so it cannot send you into another
+  boss. The quest target is re-checked every tick, so the moment the boss spawns
+  the hub switches back to it by itself
 - Teleport To Quest Mob, Accept Current Quest, Reload Quest Data, Auto Collect
   Chests, live quest and farm status
 - Teleport To Nearest Mob flies you to the closest loaded enemy, which is faster
