@@ -89,12 +89,19 @@ colliding, and it is re-applied **every frame** - a one-off write gets reverted
 by the server, which is why noclip "did nothing" in some builds. It also covers
 a respawn, because a new character comes back with collisions on.
 
-Farming uses the same engine: `Farm > Farm NoClip` (default on) turns collisions
-off **while a farm flight is moving you**, and back on when you stop, so farming
-never drops you through the floor while you stand and attack.
+`Farm > Farm NoClip` (default on) stays on for the **whole time Auto Farm is
+running**, not only while a flight is moving you.
 
-No Clip means exactly that: with it on and no ground under you, you keep going
-down. Toggle it off to land.
+Standing on the ground with collisions off would normally mean sinking through
+it, so a **floor guard** runs every frame while noclip is active: a short ray
+down from the root finds the floor under you and the vertical velocity is held at
+zero while you stand on it. If the body already sank a little, it is lifted back
+with vertical velocity - never with a position write. Off a ledge the ray finds
+nothing and you fall normally.
+
+Manual `Teleport > No Clip` gets the same guard, so it does not drop you through
+the map either. There is still one case it cannot save: noclip over a gap with no
+floor beneath you (open water, the void) - toggle it off to land.
 
 ## Attack modes
 
@@ -117,7 +124,14 @@ the mouse button, not from `Tool:Activate`. `Activate` is kept as the fallback f
 clients that ignore synthetic clicks, and the click respects `Attack Delay` so it
 cannot outrun the weapon's own cooldown.
 
-The weapon is equipped for you and clicked on the attack timer. There are no
+`_G.MIDNIGHT_HUB_LAST_CLICK` records what the last swing actually did:
+`{ method = "mouse" | "virtual" | "activate-only" | "equipping", action =
+"click" | "activate" | "none", weapon = "...", source = "forced" | "mode", mode = "..." }`. That is the
+honest answer to "which path fires on my executor" - read it in game.
+
+The weapon is equipped for you and clicked on the attack timer. Time spent
+equipping does not consume the attack timer, so an equip can never eat a swing.
+There are no
 extra animations added; the tool just fires. If nothing matches the chosen mode
 nothing is swung - there is no cross-mode fallback - so Melee can never pick up a
 fruit or a gun. A specific weapon can still be forced with `Combat > Weapon`.
@@ -145,11 +159,11 @@ Range goes up to 2000 studs.
 - accepts quests with `CommF_:InvokeServer("StartQuest", line, index)`, the same
   call the game's dialogs use
 - flies to the quest mob, attacks with the chosen mode, then moves on
-- **NoClip while travelling**: with `Farm > Farm NoClip` on (the default)
-  collisions are off for the whole time a farm flight is carrying you, so walls,
-  terrain and the mob pile cannot block the approach, and they come back the
-  moment you stop. Re-applied after a respawn. `Teleport > No Clip` is the
-  always-on version
+- **NoClip while farming**: with `Farm > Farm NoClip` on (the default)
+  collisions are off for the entire Auto Farm session, so walls, terrain and the
+  mob pile cannot block the approach or the fight. A floor guard holds the body
+  on the ground underneath it, so it cannot sink through the map. Released the
+  moment Auto Farm stops, and re-applied after a respawn
 - if the mob is not spawned, flies to that quest's island so it streams in
 - Teleport To Quest Mob, Accept Current Quest, Reload Quest Data, Auto Collect
   Chests, live quest and farm status

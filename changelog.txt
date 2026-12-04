@@ -1,6 +1,53 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.4.2 - 2026-12-04
+-------------------
+Farm NoClip for the whole session, a floor guard, and a click diagnostic.
+
+NOCLIP
+- Farm NoClip now stays on for the entire time Auto Farm is running instead of
+  only while a flight was moving the character.
+- New floor guard, run every frame while noclip is active and not flying: a
+  downward ray from the root finds the floor under the character and the vertical
+  velocity is held at zero while it stands on it. If the body already sank a
+  little, it is lifted back with vertical velocity, never with a position write,
+  so noclip still cannot teleport you.
+- Off a ledge the ray finds nothing within range and you fall normally; the guard
+  re-engages when you land.
+- The manual Teleport > No Clip toggle gets the same guard.
+- Still true: over a gap with no floor underneath (open water, the void) nothing
+  can hold you up.
+
+M1
+- A tool that does not belong to the chosen mode is now put away instead of being
+  swung. Previously, with no matching weapon in the backpack, the hub kept
+  whatever was in hand and clicked it, which is how Melee could punch with a
+  fruit.
+- Time spent equipping no longer consumes the attack timer, so an equip can never
+  eat a swing.
+- The tool is re-enabled before every click, which recovers a tool that the game
+  disabled after its last use.
+- New diagnostic: _G.MIDNIGHT_HUB_LAST_CLICK = { method, action, weapon, mode, source }
+  records which path actually fired on your executor.
+- Click chain, in order: mouse1click, then mouse1press/mouse1release, then
+  VirtualInputManager:SendMouseButtonEvent, then VirtualUser Button1Down/Up. If
+  none of the real mouse paths fired, Tool:Activate is called as well. It is the
+  same chain for melee, sword and gun; the mode only decides which tool is held.
+
+VERIFIED
+- 92 buttons, 0 runtime errors, clean destroy.
+- NoClip while farming: 0 colliding parts, back to 5 when farming stops (the tool
+  handle counts too).
+- Targeted bring: quest NPC 131.8 studs away and closing, unrelated mob 536.8
+  studs and untouched.
+- Mock click chain resolved to activate-only/activate, because the fake client has
+  no mouse1click and no SendMouseButtonEvent. A real executor with a mouse API
+  reports "mouse".
+- Payload round-trips byte for byte and rejects tampering.
+- NOT verified in a live Roblox client: whether your executor's click reaches a
+  real Blox Fruits weapon still has to be checked in game.
+
 v1.4.1 - 2026-12-04
 -------------------
 Fly actually flies, and NoClip actually applies.
