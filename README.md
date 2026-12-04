@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.4.0**.
+Free, keyless Blox Fruits hub. Version **v1.4.1**.
 
 `MidnightHub.lua` in this repo is a **protected build**: an encrypted payload
 that decrypts itself inside the executor. The readable source is not published
@@ -54,28 +54,47 @@ The header shows the sea and the Misc tab shows which source decided it.
 
 ## Fly travel (no more pull-back)
 
-Every teleport now **flies** to the target instead of jumping:
+There is **no instant teleport in this build**. Every move - quest mob, island,
+waypoint, coordinates, player, `_G.MIDNIGHT_HUB_TELEPORT` - flies:
 
-- the body moves in small per-frame steps at the configured speed
-- velocity is held at zero for the whole trip, so it never falls
-- on arrival the position is re-seated for four frames, which stops the physics
-  correction that used to drag the character back
-- a newer teleport cancels the older one, and `Stop Flight` cancels everything
+- the character is moved only by `AssemblyLinearVelocity`; the hub never writes
+  `CFrame` and never uses `PivotTo` while travelling
+- speed **ramps in** (320 studs/s of acceleration) and **brakes** on approach
+  (velocity drops to `distance x 1.5`), so the server sees a body accelerating
+  and slowing like a player instead of one that jumps to cruise speed on the
+  first frame and then has to be corrected
+- it finishes 4 studs out and stops dead. There is no arrival snap, because a
+  snap is a teleport, and teleports are what get a character kicked
+- `PlatformStand` is set for the trip and always released afterwards
+- NoClip is on for the duration of a flight, so terrain cannot stop the trip
+- a newer teleport cancels the older one, `Stop Flight` cancels everything, and
+  a trip that somehow runs 60 seconds gives up and lands instead of hanging
+- a flight ignores new targets within 60 studs of the one it is already heading
+  for, which is what stopped the farm stutter
 
-`Teleport > Fly Speed` runs 40 to **300** studs per second (default 180, hard
-maximum 300) and `Teleport > Travel Mode` picks how the trip is made:
+Why the earlier builds kicked: they moved the character with per-frame `CFrame`
+writes and 80-stud `PivotTo` hops. Each of those is a teleport as far as the
+server is concerned, and a teleport is what it reverts or kicks for. Neither
+mechanism exists in this build.
 
-| Mode | How it moves |
-| --- | --- |
-| Auto (default) | velocity flight, 80-stud hops only on trips over 400 studs |
-| Fly | velocity only: the server sees a character that is moving, so there is nothing to snap back |
-| Hop | chained 80-stud steps of the whole character, for long island trips |
+`Teleport > Fly Speed` runs 40 to **300** studs per second, default **120**. If
+you still get pulled back or kicked on a strict server, lower it further - the
+hub cannot make a server accept a speed the game's own checks reject, it can only
+stay under them.
 
-While flying, the hub never writes `CFrame` on the root part and never sets a
-position per frame. That is what the old build did at 900 studs/s, and it is
-exactly what a server reverts. `PlatformStand` is released the moment the trip
-ends, so you are not left floating. Farming uses the same flight, and it will not
-restart for a mob that only moved a few studs, which removes the stutter.
+### No Clip
+
+`Teleport > No Clip` (default off) makes every part of the character stop
+colliding, and it is re-applied **every frame** - a one-off write gets reverted
+by the server, which is why noclip "did nothing" in some builds. It also covers
+a respawn, because a new character comes back with collisions on.
+
+Farming uses the same engine: `Farm > Farm NoClip` (default on) turns collisions
+off **while a farm flight is moving you**, and back on when you stop, so farming
+never drops you through the floor while you stand and attack.
+
+No Clip means exactly that: with it on and no ground under you, you keep going
+down. Toggle it off to land.
 
 ## Attack modes
 
@@ -126,11 +145,11 @@ Range goes up to 2000 studs.
 - accepts quests with `CommF_:InvokeServer("StartQuest", line, index)`, the same
   call the game's dialogs use
 - flies to the quest mob, attacks with the chosen mode, then moves on
-- **NoClip while farming**: with `Farm > Farm NoClip` on (the default) every
-  part of the character stops colliding while Auto Farm is farming, so walls,
-  terrain and the mob pile cannot block the approach. It is released again the
-  moment farming stops or the toggle is switched off, and re-applied after a
-  respawn
+- **NoClip while travelling**: with `Farm > Farm NoClip` on (the default)
+  collisions are off for the whole time a farm flight is carrying you, so walls,
+  terrain and the mob pile cannot block the approach, and they come back the
+  moment you stop. Re-applied after a respawn. `Teleport > No Clip` is the
+  always-on version
 - if the mob is not spawned, flies to that quest's island so it streams in
 - Teleport To Quest Mob, Accept Current Quest, Reload Quest Data, Auto Collect
   Chests, live quest and farm status
@@ -163,7 +182,7 @@ the character can never disagree:
 | --- | --- | --- |
 | Walk Speed | 16 - 300 | 16 |
 | Jump Power | 50 - 300 | 50 |
-| Fly Speed | 40 - 300 | 180 |
+| Fly Speed | 40 - 300 | 120 |
 
 A one-second sync loop pushes the slider values onto the humanoid (including
 after a respawn), which is what stops the "slider says 300, character moves at

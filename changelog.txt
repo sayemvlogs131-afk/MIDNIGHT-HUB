@@ -1,6 +1,46 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.4.1 - 2026-12-04
+-------------------
+Fly actually flies, and NoClip actually applies.
+
+FLIGHT - NO INSTANT TELEPORT LEFT
+- Removed the Travel Mode select and the 80-stud PivotTo hops. Those hops were
+  teleports, one per step, and a teleport is what the server kicks or reverts.
+  That is why long trips kicked while short ones seemed to work.
+- Removed the arrival snap. A flight now stops 4 studs out instead of re-seating
+  the character, which was another (smaller) teleport.
+- Removed the "Fly Teleport" toggle's instant branch: every teleport button,
+  waypoint, coordinate, player and _G.MIDNIGHT_HUB_TELEPORT now flies. There is
+  no code path left that writes CFrame on the character while travelling.
+- Speed now ramps in at 320 studs/s per second and brakes on approach
+  (velocity = distance x 1.5), so the server sees acceleration and braking
+  instead of a body that snaps to 300 studs/s on the first frame.
+- Fly Speed default lowered 180 -> 120, maximum stays 300. Strict servers may
+  still reject high speeds; lower it until it holds.
+- A flight now enables NoClip for its own duration, so terrain cannot stop it.
+- Flight timeout (60 s) ends the trip and releases the character instead of
+  hanging forever.
+
+NOCLIP
+- NoClip was reapplied only twice a second, which loses to a server that
+  reverts CanCollide, so it looked dead. It is now checked and re-applied every
+  frame, and it only writes when a part is actually still colliding.
+- New Teleport > No Clip toggle (default off) for always-on noclip.
+- Farm NoClip now means "while a farm flight is carrying you", so you cannot
+  fall through the floor while standing still and attacking.
+- Covers respawns: a fresh character gets collisions off again immediately.
+
+VERIFIED
+- Mock flight trace now shows a real acceleration curve instead of a static
+  position: 97/159 -> 99/160 -> 102/163 -> 105/165 -> 110/169 -> 116/174 ->
+  123/179 -> 131/186 -> 140/193 -> 150/201, with platformStand true and a live
+  velocity. 92 buttons, 0 runtime errors, clean destroy.
+- Payload round-trips byte for byte and rejects tampering.
+- NOT verified in a live Roblox client. Whether a specific server accepts the
+  flight is still a hands-on test; nothing here can invent that result.
+
 v1.4.0 - 2026-12-04
 -------------------
 Artwork, farm targeting, NoClip and speed limits.
