@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.3.2**.
+Free, keyless Blox Fruits hub. Version **v1.3.3**.
 
 `MidnightHub.lua` in this repo is a **protected build**: an encrypted payload
 that decrypts itself inside the executor. The readable source is not published
@@ -62,10 +62,20 @@ Every teleport now **flies** to the target instead of jumping:
   correction that used to drag the character back
 - a newer teleport cancels the older one, and `Stop Flight` cancels everything
 
-`Teleport > Fly Speed` goes from 200 to 3000 studs per second (default 900) and
-`Fly Teleport` turns the flight off if you ever want the old instant jump.
-Farming uses the same flight, so the character now travels to mobs smoothly
-instead of snapping.
+`Teleport > Fly Speed` runs 40 to 400 studs per second (default 180) and
+`Teleport > Travel Mode` picks how the trip is made:
+
+| Mode | How it moves |
+| --- | --- |
+| Auto (default) | velocity flight under 400 studs, short hops beyond that |
+| Fly | velocity only: the server sees a character that is moving, so there is nothing to snap back |
+| Hop | chained 80-stud steps of the whole character, for long island trips |
+
+While flying, the hub never writes `CFrame` on the root part and never sets a
+position per frame. That is what the old build did at 900 studs/s, and it is
+exactly what a server reverts. `PlatformStand` is released the moment the trip
+ends, so you are not left floating. Farming uses the same flight, and it will not
+restart for a mob that only moved a few studs, which removes the stutter.
 
 ## Attack modes
 
@@ -73,9 +83,20 @@ instead of snapping.
 
 | Mode | What it equips |
 | --- | --- |
-| Melee | fighting styles first: Godhuman, Sanguine Art, Superhuman, Dragon Talon, Death Step, Sharkman Karate, Electric Claw, Fishman Karate, then melee weapons |
+| Melee | fighting styles only: Godhuman, Sanguine Art, Superhuman, Dragon Talon, Death Step, Sharkman Karate, Electric Claw, Fishman Karate |
+| Gun | Musket, Serpent Bow, Dragonstorm, Blunderbuss, Flintlock, Bazooka and the rest of the gun list |
 | Sword | Saber, Dark Blade, Cutlass, Trident, Katana and the rest of the sword list |
-| Fruit | fruit tools (`Dragon-Dragon Fruit`, `Kitsune-Kitsune Fruit`, ...) and anything matching the fruit names |
+| Fruit | fruit tools (`Dragon-Dragon Fruit`, `Kitsune-Kitsune Fruit`, ...) |
+
+Melee used to fall back to "any weapon at all", which is why it grabbed a fruit or
+a gun. Each mode now only accepts its own kind, and a fruit is recognised by the
+word `Fruit` in its name, so `Dark Blade` still counts as a sword.
+
+The M1 itself is a real mouse click (`mouse1click`, `mouse1press`, then
+`VirtualInputManager`, then `VirtualUser`), because Blox Fruits weapons swing from
+the mouse button, not from `Tool:Activate`. `Activate` is kept as the fallback for
+clients that ignore synthetic clicks, and the click respects `Attack Delay` so it
+cannot outrun the weapon's own cooldown.
 
 The weapon is equipped for you and activated on the attack timer. There are no
 extra animations added; the tool just fires. If nothing matches the chosen
@@ -147,8 +168,10 @@ Two-column dark window, 660x486, purple to cyan:
   remote calls its scripts use, so there is no hook to install.
 - Unpacking the protected build costs about 0.25 s once, at load time, and nothing
   afterwards (measured in plain Lua 5.4 with native integer bit ops).
-- `_G.MIDNIGHT_HUB_STATS()` returns the session kill count and elapsed seconds,
-  next to `_G.MIDNIGHT_HUB_STATE` and `_G.MIDNIGHT_HUB_DESTROY`.
+- `_G.MIDNIGHT_HUB_STATS()` returns kills, elapsed seconds, whether a flight is
+  running, how many flights started, frames in the last flight, the distance it
+  ended at and any flight error - next to `_G.MIDNIGHT_HUB_STATE`,
+  `_G.MIDNIGHT_HUB_DESTROY` and `_G.MIDNIGHT_HUB_TELEPORT(x, y, z)`.
 
 ## Disclaimer
 

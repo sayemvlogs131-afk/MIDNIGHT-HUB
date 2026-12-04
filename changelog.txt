@@ -1,6 +1,53 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.3.3 - 2026-12-03
+-------------------
+Flight stopped rubber-banding and the M1 actually swings.
+
+FLIGHT
+- The old flight wrote CFrame on the root part every frame at 900 studs/s. That
+  is a teleport per frame, and a teleport per frame is what the server reverts,
+  which is the "it sends me back" behaviour.
+- Travel is now velocity driven: the hub sets AssemblyLinearVelocity toward the
+  target and never writes position while moving, so there is nothing to undo.
+- PlatformStand is set for the trip and always released afterwards, including on
+  stop, cancel and destroy, so the character never freezes mid-air.
+- Fly Speed is 40-400 studs/s (default 180, was 900). Anything above the cap is
+  clamped instead of silently going faster.
+- New Teleport > Travel Mode: Auto (velocity under 400 studs, hops beyond), Fly
+  (velocity only) and Hop (80-stud steps of the whole character via PivotTo).
+- Arrival only snaps position when the character is already within 40 studs, so
+  the last correction is small enough for the server to accept.
+- Farm approaches are throttled and a flight ignores new targets within 60
+  studs of the one it is already flying to. Before, a moving mob restarted the
+  flight every tick, which looked like being yanked back.
+
+M1 / WEAPONS
+- Attack never sent a mouse click. It only called Tool:Activate, and Blox Fruits
+  weapons swing from the mouse button, so nothing happened for melee, sword or
+  gun. M1 now clicks for real (mouse1click, mouse1press, VirtualInputManager,
+  VirtualUser) and keeps Activate only as a fallback.
+- Melee mode used to fall back to "highest scoring tool of any mode", so it
+  equipped a fruit or a gun and looked broken. Melee now excludes fruits, guns
+  and swords outright.
+- Fruits are detected by the word "Fruit" in the tool name, so "Dark Blade" is a
+  sword again instead of matching the fruit keyword list.
+- New Gun attack mode: Musket, Serpent Bow, Dragonstorm, Blunderbuss, Flintlock,
+  Bazooka and friends.
+- The click respects Attack Delay (never under 0.08 s), so it cannot spam past
+  the weapon's own cooldown.
+
+VERIFIED IN THE SIMULATED CLIENT
+- 91 buttons clicked, 0 runtime errors, clean destroy.
+- Quest lookup, farm, kill aura, ESP, session kills and waypoints all still work.
+- The flight engine starts, closes to within 7.6 studs of its target, releases
+  PlatformStand and leaves no velocity behind.
+- NOT verified: a real Roblox client. Whether Blox Fruits' own anti-cheat accepts
+  velocity flight, and whether your executor's click API reaches the weapon, has
+  to be tested in game. If a server still pulls you back, lower Fly Speed first,
+  then switch Travel Mode to Hop.
+
 v1.3.2 - 2026-12-03
 -------------------
 First simulated run of the whole hub, plus four new things.
