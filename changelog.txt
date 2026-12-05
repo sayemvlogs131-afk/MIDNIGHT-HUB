@@ -1,6 +1,34 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.5.2 - 2026-12-05
+-------------------
+Water walk and the long flight are measured in a live client.
+
+WATER WALK - FIXED
+- The water plane was being treated as ground. The floor guard stood on it, and
+  the water hold cancelled itself the moment a ray from inside the water hit the
+  water. Both checks now skip water parts, so the hold is the only thing that
+  acts on water.
+- Live Third Sea test: the character walked 150+ studs across a water volume,
+  held at y 3.7 for 11 seconds, health unchanged at 14295, no rescue. The held
+  level is y 4 and the water base under it is -20, so the body stayed 23 studs
+  above the base instead of sinking.
+
+FLIGHT - MEASURED
+- Live test: 9254 studs to Cake Island at 120 studs/s arrived in 82 seconds
+  (3297 frames, 18 studs from the resolved spot, zero recoveries, no fall). The
+  old fixed 3600-frame cap would have aborted that trip at about 7200 studs.
+- flightLastError is cleared when a new flight starts, so
+  _G.MIDNIGHT_HUB_STATS() no longer reports an error from an earlier trip.
+
+VERIFIED
+- Source parses, ASCII only, payload decrypts byte for byte, island tables OK.
+- Mock: 0 runtime errors, 89 buttons, clean destroy.
+- Live: hub loads with 0 errors; water hold and long flight measured as above.
+- NOT verified: a flight beyond the 40000-frame hard cap, and water walking in
+  the first or second sea.
+
 v1.5.1 - 2026-12-05
 -------------------
 Fruit Roll, walk on water, and the flight no longer runs out of time.

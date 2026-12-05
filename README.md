@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.5.1**.
+Free, keyless Blox Fruits hub. Version **v1.5.2**.
 
 `MidnightHub.lua` in this repo is a **protected build**: an encrypted payload
 that decrypts itself inside the executor. The readable source is not published
@@ -71,7 +71,8 @@ waypoint, coordinates, player, `_G.MIDNIGHT_HUB_TELEPORT` - flies:
 - the frame budget scales with distance (about 1.5x the trip at cruise speed)
   instead of a fixed 60 seconds. That fixed cap is why long island trips used to
   stop half way and drop you into the sea: 15000 studs at 120 speed needs over
-  two minutes, and the old cap allowed 7200 studs
+  two minutes, and the old cap allowed 7200 studs. Measured live: 9254 studs to
+  Cake Island arrived in 82 seconds, 18 studs from the resolved spot
 - a seated or anchored body is stood up and unanchored before the trip, and a
   flight that stops making progress for 1.2 s frees itself (stand up, unanchor,
   re-apply velocity with a small lift) up to four times, then reports `stuck` in
@@ -119,6 +120,12 @@ flying, and keeps the body on the surface with vertical velocity only:
   hold stays out of the way on islands, docks and boats
 - a body below the surface is lifted back up at up to 60 studs/s, so falling in
   does not mean sinking to the bottom
+- water is never treated as a floor: the floor guard ignores water parts, and the
+  water hold ignores a ray that hits water, or the two would cancel each other
+
+Measured in a live Third Sea client: the character walked across a water volume
+and stayed at **y 3.7** for 11 seconds with health unchanged, while the water
+base underneath is at y -20.
 
 ## Attack modes
 
