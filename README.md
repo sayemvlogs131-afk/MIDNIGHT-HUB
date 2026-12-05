@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.4.4**.
+Free, keyless Blox Fruits hub. Version **v1.5.0**.
 
 `MidnightHub.lua` in this repo is a **protected build**: an encrypted payload
 that decrypts itself inside the executor. The readable source is not published
@@ -66,7 +66,7 @@ waypoint, coordinates, player, `_G.MIDNIGHT_HUB_TELEPORT` - flies:
 - it finishes 4 studs out and stops dead. There is no arrival snap, because a
   snap is a teleport, and teleports are what get a character kicked
 - `PlatformStand` is set for the trip and always released afterwards
-- NoClip is on for the duration of a flight, so terrain cannot stop the trip
+- NoClip is always on, so terrain cannot stop the trip
 - a newer teleport cancels the older one, `Stop Flight` cancels everything, and
   a trip that somehow runs 60 seconds gives up and lands instead of hanging
 - a flight ignores new targets within 60 studs of the one it is already heading
@@ -84,24 +84,18 @@ stay under them.
 
 ### No Clip
 
-`Teleport > No Clip` (default off) makes every part of the character stop
-colliding, and it is re-applied **every frame** - a one-off write gets reverted
-by the server, which is why noclip "did nothing" in some builds. It also covers
-a respawn, because a new character comes back with collisions on.
-
-`Farm > Farm NoClip` (default on) stays on for the **whole time Auto Farm is
-running**, not only while a flight is moving you.
+NoClip is **always on**: there is no toggle any more. Every part of the character
+stops colliding from the moment the hub loads - walking, flying, farming, standing
+in a shop - and it is re-applied **every frame**, because a one-off write gets
+reverted by the server (which is why noclip "did nothing" in some builds) and a
+respawn hands you a fresh character with collisions back on.
 
 Standing on the ground with collisions off would normally mean sinking through
-it, so a **floor guard** runs every frame while noclip is active: a short ray
-down from the root finds the floor under you and the vertical velocity is held at
-zero while you stand on it. If the body already sank a little, it is lifted back
-with vertical velocity - never with a position write. Off a ledge the ray finds
-nothing and you fall normally.
-
-Manual `Teleport > No Clip` gets the same guard, so it does not drop you through
-the map either. There is still one case it cannot save: noclip over a gap with no
-floor beneath you (open water, the void) - toggle it off to land.
+it, so a **floor guard** runs every frame: a short ray down from the root finds
+the floor under you and the vertical velocity is held at zero while you stand on
+it. If the body already sank a little, it is lifted back with vertical velocity -
+never with a position write. Off a ledge the ray finds nothing and you fall
+normally.
 
 ## Attack modes
 
@@ -118,16 +112,20 @@ Melee used to fall back to "any weapon at all", which is why it grabbed a fruit 
 a gun. Each mode now only accepts its own kind, and a fruit is recognised by the
 word `Fruit` in its name, so `Dark Blade` still counts as a sword.
 
-The M1 itself is a real mouse click (`mouse1click`, `mouse1press`, then
-`VirtualInputManager`, then `VirtualUser`), because Blox Fruits weapons swing from
-the mouse button, not from `Tool:Activate`. `Activate` is kept as the fallback for
-clients that ignore synthetic clicks, and the click respects `Attack Delay` so it
+The M1 is a real mouse click (`mouse1click`, then `mouse1press`/`mouse1release`,
+then `VirtualInputManager`, then `VirtualUser:ClickButton1`, then
+`VirtualUser:Button1Down`/`Button1Up`) **followed by `Tool:Activate` on every
+single swing**. The click comes first because Blox Fruits weapons swing from the
+mouse button, but an executor can report a click the game never receives - that
+silent failure is what made M1 look dead on some executors - so the game's own
+swing path is always fired as well. The swing respects `Attack Delay`, so it
 cannot outrun the weapon's own cooldown.
 
 `_G.MIDNIGHT_HUB_LAST_CLICK` records what the last swing actually did:
-`{ method = "mouse" | "virtual" | "activate-only" | "equipping", action =
-"click" | "activate" | "none", weapon = "...", source = "forced" | "mode", mode = "..." }`. That is the
-honest answer to "which path fires on my executor" - read it in game.
+`{ method = "mouse1click" | "mouse1press" | "virtualinput" | "clickbutton1" |
+"virtualuser" | "activate-only" | "equipping", action = "click+activate" |
+"click" | "none", weapon = "...", source = "forced" | "mode", mode = "..." }`.
+That is the honest answer to "which path fires on my executor" - read it in game.
 
 The weapon is equipped for you and clicked on the attack timer. Time spent
 equipping does not consume the attack timer, so an equip can never eat a swing.
@@ -159,11 +157,10 @@ Range goes up to 2000 studs.
 - accepts quests with `CommF_:InvokeServer("StartQuest", line, index)`, the same
   call the game's dialogs use
 - flies to the quest mob, attacks with the chosen mode, then moves on
-- **NoClip while farming**: with `Farm > Farm NoClip` on (the default)
-  collisions are off for the entire Auto Farm session, so walls, terrain and the
-  mob pile cannot block the approach or the fight. A floor guard holds the body
-  on the ground underneath it, so it cannot sink through the map. Released the
-  moment Auto Farm stops, and re-applied after a respawn
+- **NoClip while farming**: collisions are off for the entire session (NoClip is
+  not a toggle any more), so walls, terrain and the mob pile cannot block the
+  approach or the fight. A floor guard holds the body on the ground underneath
+  it, so it cannot sink through the map, and it is re-applied after a respawn
 - if the mob is not spawned, flies to that quest's island so it streams in
 - **boss quest with no boss**: when the quest target is not in range after 8
   seconds, the hub farms the nearest living **normal** NPC instead of standing
@@ -182,24 +179,43 @@ Range goes up to 2000 studs.
 
 ## Island travel
 
-Every island button flies you to a point that is **projected onto real ground**:
+Island buttons use, in order:
 
-- the island is found in `Workspace.Map` by name (exact, then starts with, then
-  contains; aliases under 4 characters are ignored so short names cannot grab the
-  wrong island)
-- the model's pivot is **not** trusted as a landing point. A ray is cast from 400
-  studs above it straight down 800 studs, and the hit point plus 4 studs is the
-  target, so you land on the surface instead of in the air, inside a hill or in
-  the sea
-- a pivot within 200 studs of the world origin, or more than 25000 studs from the
-  saved coordinate, is thrown away and the saved coordinate is used, because some
-  map models report their pivot at (0, 0, 0)
-- if the island is not streamed in yet, the saved coordinate is used, and for the
-  next 10 seconds the hub keeps looking for the model: the moment it appears it
-  flies the last stretch onto the real surface. That is the "two stage" landing
-- saved coordinates are only a fallback and they are coarse. Great Tree had none
-  at all (so the button did nothing), Floating Turtle and Castle on the Sea were
-  pointing at other islands' spots; all three are fixed
+1. **the game's own location marker** - `Workspace._WorldOrigin.Locations` holds
+   the server's idea of where each island is (`Great Tree`, `Port Town`,
+   `Hydra Island`, `Floating Turtle`, `Haunted Castle`, `Castle on the Sea`,
+   `Tiki Outpost`, `Submerged Island`, `Mansion`, `North Pole`, ...). A marker is
+   exact, live data and it beats any hand-typed coordinate.
+2. **a map model** in `Workspace.Map`, matched by name (exact, then starts with,
+   then contains; aliases under 4 characters are ignored so a short name cannot
+   grab the wrong island).
+3. **the saved coordinate** in the island table.
+
+The chosen point is then pushed onto real ground with a **downward ray sampled
+nine times**: the centre and rings at 20, 50 and 110 studs. Hits on walls, roofs
+and tree tops (normal under 0.55) are rejected, and the flattest hit closest to
+the island centre wins, so an island trip does not end on a roof or a cliff face.
+Ray reach is per island: 800 studs by default, **2500-3000** for Hydra, Floating
+Turtle, Great Tree and Submerged Island, and **3000/6000** for Skylands and Upper
+Sky - the tall and sky islands are found instead of measured as empty air.
+
+For markers that sit under water or inside the rock (Hydra's marker is at y -990,
+Haunted Castle's at -133), the **nearest enemy spawn height** is used as the
+surface, because NPCs only spawn where a player can stand.
+
+Third Sea coordinates were re-read from a live client, not copied from a forum:
+Great Tree `3036, 510, -7180`, Port Town `-610, 62, 6436`, Hydra
+`5299, 1009, 345`, Haunted Castle `-9479, 175, 5700`, Deep Forest
+`-12548, 342, -7487`, Tiki `-16642, 20, 435`, Submerged `10540, -2020, 9950`.
+A point within 200 studs of the world origin, or more than 30000 studs from the
+saved coordinate, is thrown away.
+
+After the flight starts the hub keeps looking for the island for 10 seconds and
+flies the last stretch if it appears, so a late-streaming island is still landed
+on.
+
+`_G.MIDNIGHT_HUB_RESOLVE("Great Tree")` returns `{x, y, z, live}` - where that
+button would land - without moving the character.
 
 A static check runs over all three seas: 39 islands, every entry with a real
 position, no duplicate labels per sea, and all 48 quest-to-island links pointing at
@@ -216,8 +232,8 @@ an island that exists.
   landing point is chosen
 - **Visuals**: player, mob, chest and fruit ESP
 - **Teleport**: cursor, saved waypoint (save / go / clear), coordinates box
-  (`1024, 120, -338`), player, random player, walk speed, jump power, server hop,
-  rejoin, job id, the fly controls and `Reset Speeds`
+  (`1024, 120, -338`), player, walk speed, jump power, server hop, rejoin, the
+  fly controls and `Reset Speeds`
 
 ### Speed limits
 
@@ -271,7 +287,9 @@ floating reopen button.
 - `_G.MIDNIGHT_HUB_STATS()` returns kills, elapsed seconds, whether a flight is
   running, how many flights started, frames in the last flight, the distance it
   ended at and any flight error - next to `_G.MIDNIGHT_HUB_STATE`,
-  `_G.MIDNIGHT_HUB_DESTROY` and `_G.MIDNIGHT_HUB_TELEPORT(x, y, z)`.
+  `_G.MIDNIGHT_HUB_DESTROY`, `_G.MIDNIGHT_HUB_TELEPORT(x, y, z)`,
+  `_G.MIDNIGHT_HUB_RESOLVE(islandLabel)` and `_G.MIDNIGHT_HUB_SWING()`, which
+  swings once with the current Attack Mode and returns the last-click table.
 
 ## Disclaimer
 

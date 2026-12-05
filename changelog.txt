@@ -1,6 +1,62 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.5.0 - 2026-12-05
+-------------------
+Islands land on the island, NoClip is permanent, M1 swings everywhere.
+
+ISLANDS
+- Read the real map in a live Third Sea client through MCP and found the island
+  table was stale: Workspace.Map holds boats, a mini-sky and side maps, not the
+  islands, so the \"live model\" path almost never fired and every trip used a
+  typed coordinate. Great Tree was 1100 studs off, Haunted Castle 1600 studs low,
+  Port Town 900 studs off, Hydra 950 studs low.
+- Island resolution now reads the game's own location markers
+  (Workspace._WorldOrigin.Locations) first: Great Tree, Port Town, Hydra Island,
+  Floating Turtle, Haunted Castle, Castle on the Sea, Tiki Outpost, Submerged
+  Island, Deep Forest (Mansion) and Candy Island (North Pole). Markers that sit
+  under water or inside rock use the nearest enemy spawn height instead, because
+  NPCs only spawn where a player can stand.
+- Landing search is now nine rays (centre, then rings at 20/50/110 studs) instead
+  of one. Hits steeper than 0.55 are rejected, so a point on a roof, a palm or a
+  cliff is corrected to flat ground on the same island.
+- Ray reach is per island: 800 by default, 2500-3000 for Hydra, Floating Turtle,
+  Great Tree and Submerged Island, 3000/6000 for Skylands and Upper Sky. The tall
+  and sky islands are no longer measured as empty air.
+- Third Sea coordinates replaced with values read from the live game.
+- New read-only handle: _G.MIDNIGHT_HUB_RESOLVE(\"Great Tree\") -> {x, y, z, live}.
+
+NO CLIP
+- No Clip is always on. The Teleport > No Clip and Farm > Farm No Clip toggles
+  are gone; collisions are off from load until the hub is destroyed, reapplied
+  every frame, and a respawn gets them back automatically. The floor guard still
+  holds the body on the ground.
+
+M1
+- The click is always followed by Tool:Activate. A click API that reports success
+  while the game never receives the input is the usual reason M1 looks dead, and
+  Activate is the game's own swing path.
+- New fallbacks: VirtualUser:ClickButton1, then Button1Down/Button1Up.
+- _G.MIDNIGHT_HUB_LAST_CLICK now reports which API fired plus the action taken.
+
+REMOVED
+- Teleport > No Clip and Farm > Farm No Clip (NoClip is permanent).
+- Teleport > Random Player and Teleport > Copy Job ID.
+
+VERIFIED (live Third Sea client over MCP, 2026-12-05)
+- All 15 Third Sea buttons resolve to island coordinates: Port Town 67, Hydra
+  1014, Floating Turtle 331, Castle on the Sea 1088 (its roof), Deep Forest 331,
+  Haunted Castle 180, Peanut 69, Ice Cream 74, Cake 44, Choc 62, Candy 63, Tiki
+  25, Submerged -2015, Great Tree 515, Raid Room 313. Ten come from live game
+  markers, five from saved coordinates.
+- NoClip in game: 0 colliding body parts while the hub is loaded.
+- M1 in game: mouse1click + click+activate with Fishman Karate in Melee mode;
+  Tool.Activated fired once and the swing animation played.
+- Hub loaded in the live client with 0 runtime errors and 118 quests read.
+- Mock and static checks pass; payload rebuilds and decrypts byte for byte.
+- NOT verified: seas 1 and 2 island spots (the test client was in Third Sea) and
+  whether a strict server accepts the flight. Check one island per sea.
+
 v1.4.4 - 2026-12-04
 -------------------
 Island travel resolves from the live map and lands on the ground.
