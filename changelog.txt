@@ -1,6 +1,45 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.5.1 - 2026-12-05
+-------------------
+Fruit Roll, walk on water, and the flight no longer runs out of time.
+
+FLIGHT (the "fly got stuck" report)
+- The flight had a fixed 3600-frame budget, about 60 seconds. At 120 studs/s that
+  is 7200 studs, so any island further away stopped half way and dropped you into
+  the sea. Seen live: a flight to Cake Island was still running after 54 seconds
+  with 3441 studs to go. The budget now scales with the distance (1.5x the trip
+  at cruise speed, 900 to 40000 frames).
+- A seated or anchored character is stood up and unanchored before the trip, and a
+  flight that stops making progress for 1.2 s frees itself up to four times
+  (stand up, unanchor, re-apply velocity with a lift) before reporting "stuck" in
+  _G.MIDNIGHT_HUB_STATS().
+- A new request inside 60 studs of the current target no longer blocks the flight
+  when the old flight has not moved for two seconds.
+
+WATER WALK
+- New holdWater(): keeps the body on the surface with vertical velocity only. A
+  water part around the body gives the surface; otherwise the held level is y 4,
+  the sea surface. Ground within 20 studs below cancels it, so standing on a dock
+  or an island is not affected. A body below the surface is lifted back at up to
+  60 studs/s.
+
+FRUIT ROLL
+- "Fruit Sniper" is now "Fruit Roll" (tab description, card and toggle).
+
+VERIFIED
+- Source parses, ASCII only, payload rebuilds and decrypts byte for byte.
+- Mock: 89 buttons, 0 runtime errors, noclip 0 -> 0, island travel 3.9 studs,
+  clean destroy.
+- Live (MCP, Third Sea): v1.5.1 loads with 0 errors and the water detector finds
+  the game's water plane with GetPartBoundsInBox (1 part, top -20).
+- NOT verified in live water: the hold itself. The only water near Deep Forest is
+  the sea base under the island, and putting the character there killed them
+  before the hold could run. Test it over real sea.
+- NOT verified: a full 15000-stud flight end to end. Short trips arrive normally
+  (busy=false, no error); the budget change is code level.
+
 v1.5.0 - 2026-12-05
 -------------------
 Islands land on the island, NoClip is permanent, M1 swings everywhere.

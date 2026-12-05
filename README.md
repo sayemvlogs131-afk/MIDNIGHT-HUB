@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.5.0**.
+Free, keyless Blox Fruits hub. Version **v1.5.1**.
 
 `MidnightHub.lua` in this repo is a **protected build**: an encrypted payload
 that decrypts itself inside the executor. The readable source is not published
@@ -67,10 +67,18 @@ waypoint, coordinates, player, `_G.MIDNIGHT_HUB_TELEPORT` - flies:
   snap is a teleport, and teleports are what get a character kicked
 - `PlatformStand` is set for the trip and always released afterwards
 - NoClip is always on, so terrain cannot stop the trip
-- a newer teleport cancels the older one, `Stop Flight` cancels everything, and
-  a trip that somehow runs 60 seconds gives up and lands instead of hanging
+- a newer teleport cancels the older one and `Stop Flight` cancels everything
+- the frame budget scales with distance (about 1.5x the trip at cruise speed)
+  instead of a fixed 60 seconds. That fixed cap is why long island trips used to
+  stop half way and drop you into the sea: 15000 studs at 120 speed needs over
+  two minutes, and the old cap allowed 7200 studs
+- a seated or anchored body is stood up and unanchored before the trip, and a
+  flight that stops making progress for 1.2 s frees itself (stand up, unanchor,
+  re-apply velocity with a small lift) up to four times, then reports `stuck` in
+  `_G.MIDNIGHT_HUB_STATS()`
 - a flight ignores new targets within 60 studs of the one it is already heading
-  for, which is what stopped the farm stutter
+  for, which is what stopped the farm stutter - unless it has not moved for two
+  seconds, in which case the new request takes over
 
 Why the earlier builds kicked: they moved the character with per-frame `CFrame`
 writes and 80-stud `PivotTo` hops. Each of those is a teleport as far as the
@@ -96,6 +104,21 @@ the floor under you and the vertical velocity is held at zero while you stand on
 it. If the body already sank a little, it is lifted back with vertical velocity -
 never with a position write. Off a ledge the ray finds nothing and you fall
 normally.
+
+### Walk on water
+
+The water hold runs next to the floor guard, every frame you are alive and not
+flying, and keeps the body on the surface with vertical velocity only:
+
+- a part with `water` in its name (or water material) around the body gives the
+  surface, so event maps with real water work too
+- otherwise the held level is **y 4**, the sea surface in all three seas. The
+  game's own `WaterBase-Plane` is the base of the water and follows the player, so
+  it is not used as a surface
+- solid ground within 20 studs below means you are standing on something, so the
+  hold stays out of the way on islands, docks and boats
+- a body below the surface is lifted back up at up to 60 studs/s, so falling in
+  does not mean sinking to the bottom
 
 ## Attack modes
 
@@ -225,7 +248,7 @@ an island that exists.
 
 - **Combat**: Kill Aura, aura range, attack delay, auto attack, weapon and
   attack mode, auto Buso, auto Ken, haki shop, auto stats
-- **Fruit**: fruit sniper, teleport to fruit, scan, Buy From Cousin, Check Stock
+- **Fruit**: fruit roll, teleport to fruit, scan, Buy From Cousin, Check Stock
 - **Boss**: bosses built from what is loaded, auto boss farm, teleport, refresh
 - **Raid**: 20 chips, auto buy, buy, start raid, teleport to raid room
 - **Islands**: every island of the current sea, Rescan Map. See below for how the
