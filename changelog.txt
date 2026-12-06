@@ -1,6 +1,48 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.9.1 - 2026-12-06
+-------------------
+Remote Spy no longer re-enters itself. This is the C stack overflow flood fix.
+
+THE BUG
+- The __namecall hook built its log line inside the hook, and building that line
+  calls instance methods: GetFullName on the remote and on every Instance
+  argument, and GetChildren when trimming the log. A method call is itself a
+  namecall, so it lands straight back in the hook. On an executor that still
+  reports the outer method name inside a nested call - this client does - every
+  logged FireServer or InvokeServer recursed: hook, GetFullName, hook,
+  GetFullName, until the C stack was gone. The console then fills with
+  "C stack overflow" from unrelated scripts too, because the stack is already
+  exhausted before they run; that is why game scripts such as
+  ReplicatedStorage.Controllers.CombatController appear in the same trace.
+  Remote Spy was the only Midnight code that runs on every method call in the
+  client, so it is the part that could do this.
+
+THE FIX
+- The hook now does one thing: when Remote Spy is on and the method is
+  FireServer or InvokeServer it adds {target, method, args} to a queue and
+  passes the call through. No method calls, no text building, no table walking
+  inside it.
+- A 0.1 s loop drains that queue outside the hook and does the formatting
+  there, so the log rows, GetFullName and the 80 row trim can no longer
+  recurse. The queue is capped at 250 entries so a burst cannot grow forever.
+- The install is proven before it stays on: after hooking, one normal method
+  call (game:GetService("RunService")) is made. If it errors, the hook is
+  removed and the toggle says "the hook broke a normal method call, so it was
+  removed again" instead of leaving the client in a spiral.
+- A previous hook is only accepted when it is a real function and not our own
+  hook, so a strange return value from hookmetamethod cannot make the hook
+  call itself.
+
+VERIFIED
+- Source parses, ASCII only, payload decrypts byte for byte, island tables OK.
+- Mock: 0 runtime errors, clean destroy, and the spy path is absent there (the
+  mock has no namecall), so this fix is code level plus the live check below.
+- NOT verified: the recursion itself was not reproduced on purpose. Forcing it
+  needs the live client with Remote Spy on and a remote firing; the fix removes
+  every instance call from the hook, which is what caused it.
+
 v1.9.0 - 2026-12-06
 -------------------
 Dev tab: read a script's source, using the executor's decompiler.
