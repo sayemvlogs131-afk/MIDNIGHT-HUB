@@ -1,6 +1,14 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.5.2**.
+Free, keyless Blox Fruits hub. Version **v1.6.0**.
+
+## Look
+
+Navy glass with violet-to-cyan accents: a gradient hairline borders the window,
+every card, every toggle and every notification. The sidebar gives each tab a
+small gradient icon tile and fills the active row; buttons and toggles are
+filled gradients; sliders have a white thumb; notifications are coloured cards
+with an icon badge (+ success, ! error, i info, ^ warning).
 
 `MidnightHub.lua` in this repo is a **protected build**: an encrypted payload
 that decrypts itself inside the executor. The readable source is not published

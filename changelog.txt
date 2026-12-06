@@ -1,6 +1,44 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.6.0 - 2026-12-05
+-------------------
+New look, styled after the reference art: navy glass, violet-to-cyan accents.
+
+WINDOW
+- Near-black navy body with a violet-to-cyan gradient hairline border on the
+  window, every card, every toggle outline and every notification.
+- Faint backdrop artwork with a violet glow bleeding out under the header.
+- Wordmark split into three colours: Midnight white, X violet, Hub cyan.
+
+SIDEBAR
+- Every tab is a rounded row with a 20px gradient icon tile carrying the tab's
+  initial, plus the name. The active tab is a filled violet gradient row; the
+  others stay transparent until hovered. The old sliding marker bar is gone.
+
+CONTROLS
+- Accent buttons are filled violet-to-cyan with a white bold label and a
+  chevron, and lift on hover. Plain buttons are dark with the gradient hairline.
+- Toggles are a 42x21 pill: gradient track and white knob when on, dark track
+  and grey knob when off.
+- Sliders got a white gradient-ringed thumb that follows the fill.
+- Dropdowns show a chevron and a soft violet fill.
+- Cards use a white bold title with a fading gradient rule underneath.
+
+NOTIFICATIONS
+- Rounded coloured cards with a tinted fill, gradient border, a 26px icon badge
+  and a white title over a muted body. The badge mark is + success, ! error,
+  i info, ^ warning. They slide in and fade out as before.
+
+VERIFIED
+- Source parses, ASCII only, payload decrypts byte for byte, island tables OK.
+- Mock: 0 runtime errors, 89 buttons, clean destroy.
+- Live Third Sea client: hub loads with 0 errors, window border and glow exist,
+  ten sidebar rows with icon tiles (one active with its gradient fill), and four
+  notification cards at 252x54 with gradient borders, badges and the right marks.
+- NOT verified: the rendered look itself. Screenshots of the game window could
+  not be transferred, so the layout is checked by structure and geometry only.
+
 v1.5.2 - 2026-12-05
 -------------------
 Water walk and the long flight are measured in a live client.
