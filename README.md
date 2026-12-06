@@ -1,6 +1,15 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.7.0**.
+Free, keyless Blox Fruits hub. Version **v1.8.0**.
+
+## Dev tab
+
+Explorer: a read-only tree of Workspace, ReplicatedStorage, the player,
+Lighting, Players and ReplicatedFirst, with a name filter, a properties line and
+Copy Selected Path. Remote Spy: hooks `__namecall` via `hookmetamethod` (raw
+metatable fallback), logs FireServer/InvokeServer calls with their arguments and
+passes every call through untouched. Scripts are not decompiled and nothing is
+edited from this tab.
 
 ## Auto farm
 

@@ -1,6 +1,39 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.8.0 - 2026-12-05
+-------------------
+New Dev tab: a live explorer and a remote spy.
+
+EXPLORER
+- Tree of Workspace, ReplicatedStorage, the local player, Lighting, Players and
+  ReplicatedFirst. Click a row to open or close it; the row shows the class
+  icon (R remote, S script, # part, M model, G gui, T tool, [] folder) and the
+  child count.
+- Name filter (press Enter after typing) and a properties line for the selected
+  instance: class, position and size for parts, pivot for models, source size
+  for scripts, child count.
+- Copy Selected Path puts the full instance path on the clipboard.
+- Read only: it never writes to the game. It does not decompile scripts and
+  does not edit properties.
+
+REMOTE SPY
+- Remote Spy uses hookmetamethod on __namecall, with a raw metatable fallback
+  for executors that do not expose it. Every call is logged and always passed
+  through untouched, so nothing is blocked or changed.
+- Logs FireServer and InvokeServer with the remote name, argument count and the
+  first arguments formatted (strings quoted, Vector3 and tables readable).
+- Keeps the last 80 calls, one click to copy the last full call, plus Clear Log.
+
+VERIFIED
+- Mock: 99 buttons, 0 runtime errors, clean destroy.
+- Live Third Sea client: 11 tabs with the Dev tab; explorer painted its six root
+  rows with child counts; the spy hook installed through hookmetamethod and
+  logged two real calls, InvokeServer CommF_ with argument "Buso".
+- NOT verified live: expanding deep trees, the filter on a large branch, and
+  Copy Selected Path (setclipboard exists in this executor, but the clipboard
+  contents were not read back).
+
 v1.7.0 - 2026-12-05
 -------------------
 One farm controller, one attack path, automatic scanning, Fly at 400.
