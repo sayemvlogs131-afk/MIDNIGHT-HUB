@@ -6,10 +6,24 @@ Free, keyless Blox Fruits hub. Version **v1.8.0**.
 
 Explorer: a read-only tree of Workspace, ReplicatedStorage, the player,
 Lighting, Players and ReplicatedFirst, with a name filter, a properties line and
-Copy Selected Path. Remote Spy: hooks `__namecall` via `hookmetamethod` (raw
-metatable fallback), logs FireServer/InvokeServer calls with their arguments and
-passes every call through untouched. Scripts are not decompiled and nothing is
-edited from this tab.
+Copy Selected Path.
+
+Script Source: select a Script, LocalScript or ModuleScript row and press **View
+Source**. The hub hands it to whatever decompiler your executor exposes and shows
+the text in a read-only box with the line count, byte count and which entry
+point produced it. The chain is `decompile()`, then `debug.decompile()`, then
+`script.Source`, then `getscriptbytecode()` / `getscriptclosure()` fed back to
+the decompiler (a `string.dump` of the closure too, when the executor has one).
+Bytecode is never shown as if it were source: the result is checked for the LuaU
+header and control bytes first. When none of that works the box says why - no
+decompiler in the executor, only `getscriptbytecode()`, or the decompiler
+refused the script - and the card label says up front if your executor has no
+decompiler at all. **Copy Source** takes the whole text.
+
+Remote Spy: hooks `__namecall` via `hookmetamethod` (raw metatable fallback),
+logs FireServer/InvokeServer calls with their arguments and passes every call
+through untouched. Nothing is written to the game from this tab; decompiled text
+is displayed, never run or edited.
 
 ## Auto farm
 

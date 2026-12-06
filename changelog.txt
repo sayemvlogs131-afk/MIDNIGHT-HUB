@@ -1,6 +1,41 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.9.0 - 2026-12-06
+-------------------
+Dev tab: read a script's source, using the executor's decompiler.
+
+SCRIPT SOURCE
+- New card under the explorer. Select a Script, LocalScript or ModuleScript row,
+  then View Source. The text opens in a read-only scrolling box with the name,
+  line count, byte count and the entry point that produced it. A very long
+  script shows its first 150,000 characters and the label says so; Copy Source
+  takes the whole text.
+- Decompiler chain, in order: decompile(), debug.decompile(), script.Source,
+  then getscriptbytecode() or getscriptclosure() handed back to the decompiler,
+  including a string.dump of the closure when the executor exposes dump.
+  Bytecode is never shown as if it were source: a result is rejected when it
+  carries the LuaU header or control bytes.
+- Plain answers when it cannot be done: no decompiler in this executor, only
+  getscriptbytecode() without a decompiler, or the decompiler refused this
+  script. The card label says up front when the executor has no decompiler, so
+  the button never just does nothing.
+- Read only. The source is decoded and displayed; it is never run, edited or
+  sent anywhere, and the Dev tab still never writes to the game.
+- Decompile is an executor API, not a Roblox one, so this is best effort by
+  design: every executor that provides one of the entry points above works, and
+  the one it used is printed next to the name.
+
+VERIFIED
+- Source parses, ASCII only, payload decrypts byte for byte, island tables OK.
+- Mock: 101 buttons, 0 runtime errors, clean destroy. With a stubbed decompiler:
+  direct read through decompile(), read through getscriptbytecode plus decompile
+  on the bytecode, a refusal reported for a guarded script, and the
+  no-decompiler message when decompile is removed. Through the GUI, clicking the
+  script row and View Source put the decompiled text in the box.
+- NOT verified: a real executor. Which entry point your executor provides can
+  only be read in game - press View Source and the label prints it.
+
 v1.8.0 - 2026-12-05
 -------------------
 New Dev tab: a live explorer and a remote spy.
