@@ -1,6 +1,73 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.7.0 - 2026-12-05
+-------------------
+One farm controller, one attack path, automatic scanning, Fly at 400.
+
+AUTO FARM
+- Rebuilt as a single controller with a fixed priority, re-checked every
+  0.12 s: selected boss (loaded, alive, in range) -> quest mob -> any hostile
+  NPC in range -> kill aura target. The old build ran three loops that each
+  moved the body and each clicked, so boss farming fought quest farming and a
+  disabled feature kept moving for a tick.
+- The 8 second "wait for the boss" grace period is gone. A missing, dead or
+  out-of-range boss drops through to normal mobs on the same tick, and the boss
+  is re-checked every tick, so it is picked up again the moment it spawns.
+- The body only travels when the target is more than 45 studs away. Re-flying
+  for a few studs every tick was the screen shake.
+- Island hop when nothing is loaded is throttled to once every 6 s, so a bad
+  resolve can never become a jump loop.
+- Respawn is handled: the controller stands the body up, drops the old target
+  and picks a new one on the next tick.
+
+M1 / AUTO ATTACK
+- One input per swing. The click is the game's own path; Tool:Activate is now
+  only a fallback, fired 70 ms later and only if the tool never reported a
+  swing, so every M1 no longer plays its animation twice.
+- Tool.Activated is used as the proof that the game accepted the swing (weak
+  table, one connection per tool, no leaks).
+- New option: Hide Swing Animations (default on). It stops only the playing
+  tracks whose asset name says swing, punch or M1; idle, walk and emotes are
+  left alone.
+- Weapon changes are handled because the weapon and mode are re-read on every
+  swing instead of cached once.
+
+INSTANT STOP
+- New halt path: cancel the flight, zero the velocity, stand the body up, clear
+  the target, drop any queued attack. Every combat toggle and Fly call it the
+  moment they are switched off, and the farm controller also cancels a flight
+  when it is disarmed from anywhere else.
+
+AUTOMATIC SCANNING
+- Removed: Scan For Chests, Scan Now (fruit), Refresh Boss List, Reload Quest
+  Data. The chest and fruit counts update on their own, and the quest table is
+  reloaded every 30 s.
+
+FLY
+- New Fly (W A S D) toggle: one RenderStepped connection, camera-relative
+  movement, Space up, LeftCtrl down, released keys stop the body at once.
+- Speed limit is 400, clamped in one place, so no slider value or script call
+  can exceed it. Default 150. Off stops the connection, zeroes the velocity and
+  clears PlatformStand.
+
+VERIFIED
+- Source parses, ASCII only, payload decrypts byte for byte, island tables OK.
+- Mock: 87 buttons, 0 runtime errors, clean destroy, no handler errors.
+- Live Third Sea client: missing boss produced "No Ocean Prophet - scanning
+  mobs" after 1 s instead of waiting; turning the farm off left busy=false and
+  the flight cancelled 0.4 s later; Fly Speed 999 was clamped to 400, fly off
+  gave velocity 0 and PlatformStand=false; one swing reported
+  action=click method=mouse1click weapon=Fishman Karate (single input path).
+- NOT verified live: an actual kill. The client streamed no enemy within range
+  at Great Tree or Port Town (Workspace.Enemies held 0-1 models), so the kill
+  loop, respawn recovery during a kill and the boss-returns switch could only
+  be checked in the mock harness.
+- Island database unchanged: 39 islands that were resolved on-island in live
+  Third Sea. Sub-areas and event islands from the wish list were not added as
+  rows because their positions could not be confirmed, and inventing them is
+  worse than leaving them out.
+
 v1.6.0 - 2026-12-05
 -------------------
 New look, styled after the reference art: navy glass, violet-to-cyan accents.

@@ -1,6 +1,20 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.6.0**.
+Free, keyless Blox Fruits hub. Version **v1.7.0**.
+
+## Auto farm
+
+One controller decides everything, re-checked every 0.12 s: the selected boss
+while it is loaded and alive, then the quest mob, then any hostile NPC in range,
+then kill aura. A boss that is dead, missing or out of range never blocks the
+farm: the fallback happens on the same tick and the boss is picked up again when
+it spawns. Toggling any combat feature off stops the flight, the movement and
+the queued attack immediately.
+
+## Fly
+
+Fly (W A S D) flies with one connection, Space up, LeftCtrl down. Speed is
+clamped to **400** everywhere; the default is 150.
 
 ## Look
 
