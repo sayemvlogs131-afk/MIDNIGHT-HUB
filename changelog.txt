@@ -1,6 +1,47 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.9.2 - 2026-12-06
+-------------------
+One copy at a time, and the spy hook is never registered twice.
+
+WHAT THE LIVE TEST FOUND
+- v1.9.1 added a "prove the hook works" probe that rolled back by calling
+  hookmetamethod(game, "__namecall", original) when the probe failed. In this
+  executor that does not restore anything: it registers the game's own
+  __namecall as if it were a hook, and after that every namecall answers
+  "dispatch has no hook". Measured live on v1.9.1: 23,876 runtime errors within
+  seconds, all at Script 'loadstring', Line 769, and eval calls stopped
+  returning because every instance method call throws. Only a rejoin clears it.
+  The probe and that rollback are gone.
+- The other half of the risk was stacking: each load added another __namecall
+  hook, so reloading a few times built a chain of them.
+
+NOW
+- Single instance guard: a second copy refuses to load while one is running. It
+  raises an ALREADY RUNNING notification on the live window, warns why and
+  returns before any GUI, loop or hook exists. Destroy Hub, or
+  _G.MIDNIGHT_HUB_DESTROY(), clears the flag, so destroy then load works.
+- The game's own __namecall is captured once and kept in
+  _G.MIDNIGHT_SPY_ORIGINAL. A later copy reuses that original and never
+  registers it again.
+- Destroy turns the hook off through _G.MIDNIGHT_SPY_OFF and marks the copy
+  destroyed instead of writing a new __namecall back, so a reload cannot leave
+  the executor holding a function it does not recognise.
+- If the executor returns no original at all, the hook passes the call through
+  the method itself (self[method], an __index lookup, not a namecall) instead of
+  failing.
+
+VERIFIED
+- Source parses, ASCII only, payload decrypts byte for byte, island tables OK.
+- Mock: 101 buttons, 0 runtime errors, clean destroy. A second copy loaded while
+  the first was running added no window (1 window before and after, no second
+  set of loops) and destroy cleared _G.MIDNIGHT_HUB_STATE.
+- NOT verified live: the live test of v1.9.1 wedged the client (see above) and
+  the session has to rejoin, so this build has not run in a real client yet.
+  Load it once in a fresh session and check that Destroy Hub then reload leaves
+  exactly one window.
+
 v1.9.1 - 2026-12-06
 -------------------
 Remote Spy no longer re-enters itself. This is the C stack overflow flood fix.

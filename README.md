@@ -25,10 +25,13 @@ logs FireServer/InvokeServer calls with their arguments and passes every call
 through untouched. The hook itself only queues the call: the log line is built
 by a separate loop, because building it inside `__namecall` (a `GetFullName` on
 the remote or on an argument) is another namecall and re-enters the hook - that
-recursion is what produced a console full of `C stack overflow`. After hooking,
-one normal method call is made as proof; if it fails, the hook is removed and
-the toggle says so. Nothing is written to the game from this tab; decompiled text
-is displayed, never run or edited.
+recursion is what produced a console full of `C stack overflow`. The game's own
+`__namecall` is captured once and kept in `_G.MIDNIGHT_SPY_ORIGINAL`; a reload
+reuses it rather than registering it again, and Destroy Hub turns the hook off
+instead of installing a new one, so hooks cannot stack. **Only one copy of the
+hub runs at a time**: a second load refuses, notifies the running window and
+returns without creating a GUI, loops or a hook. Nothing is written to the game
+from this tab; decompiled text is displayed, never run or edited.
 
 ## Auto farm
 
