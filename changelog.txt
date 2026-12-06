@@ -33,8 +33,17 @@ VERIFIED
   on the bytecode, a refusal reported for a guarded script, and the
   no-decompiler message when decompile is removed. Through the GUI, clicking the
   script row and View Source put the decompiled text in the box.
-- NOT verified: a real executor. Which entry point your executor provides can
-  only be read in game - press View Source and the label prints it.
+- Live Third Sea client with v1.9.0 loaded and 0 load errors: that executor has
+  decompile(), getscriptbytecode() and getscriptclosure(), but no
+  debug.decompile() and no string.dump. Reading a real ModuleScript
+  (ReplicatedStorage.AccessoriesShared, 21,868 bytes) returned its source through
+  decompile() in 0.02 s, and the card label showed the normal
+  "Nothing selected." state, so no false "no decompiler" warning.
+- NOT verified live: the row then View Source click in the GUI. A Roblox GUI
+  signal cannot be fired from the console, so that path was only exercised in
+  the mock. The client also rejoined its game (new job, First Sea) right after
+  the read, so the rest of the tab was not re-checked in that session; that
+  rejoin is not attributed to this build either way.
 
 v1.8.0 - 2026-12-05
 -------------------
