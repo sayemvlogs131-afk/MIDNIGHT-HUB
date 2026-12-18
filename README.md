@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.8.0**.
+Free, keyless Blox Fruits hub. Version **v1.9.2**.
 
 ## Dev tab
 
@@ -18,17 +18,21 @@ Bytecode is never shown as if it were source: the result is checked for the LuaU
 header and control bytes first. When none of that works the box says why - no
 decompiler in the executor, only `getscriptbytecode()`, or the decompiler
 refused the script - and the card label says up front if your executor has no
-decompiler at all. **Copy Source** takes the whole text.
+decompiler at all. A very long script shows its first 150,000 characters and
+the label says so; **Copy Source** takes the whole text.
 
 Remote Spy: hooks `__namecall` via `hookmetamethod` (raw metatable fallback),
 logs FireServer/InvokeServer calls with their arguments and passes every call
-through untouched. The hook itself only queues the call: the log line is built
-by a separate loop, because building it inside `__namecall` (a `GetFullName` on
-the remote or on an argument) is another namecall and re-enters the hook - that
-recursion is what produced a console full of `C stack overflow`. The game's own
-`__namecall` is captured once and kept in `_G.MIDNIGHT_SPY_ORIGINAL`; a reload
-reuses it rather than registering it again, and Destroy Hub turns the hook off
-instead of installing a new one, so hooks cannot stack. **Only one copy of the
+through untouched. The hook itself only queues the call (capped at 250
+entries): the log line is built by a separate 0.1 s loop outside the hook,
+because building it inside `__namecall` (a `GetFullName` on the remote or on an
+argument) is another namecall and re-enters the hook - that recursion is what
+produced a console full of `C stack overflow`. The game's own `__namecall` is
+captured once and kept in `_G.MIDNIGHT_SPY_ORIGINAL`; a reload reuses it rather
+than registering it again, and Destroy Hub turns the hook off through
+`_G.MIDNIGHT_SPY_OFF` instead of installing a new one, so hooks cannot stack.
+If the executor returns no original at all, the hook passes the call through
+the method itself (`self[method]`) instead of failing. **Only one copy of the
 hub runs at a time**: a second load refuses, notifies the running window and
 returns without creating a GUI, loops or a hook. Nothing is written to the game
 from this tab; decompiled text is displayed, never run or edited.
@@ -85,7 +89,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 That is the only line. There is no key system, no second loader and no extra
-file. If an executor has cached an older copy, add `?v=1.3.0` to the URL or use
+file. If an executor has cached an older copy, add `?v=1.9.2` to the URL or use
 the jsDelivr mirror:
 
 ```lua
@@ -346,7 +350,8 @@ floating reopen button.
   viewport, so nothing is ever cut off. On compact screens rows, buttons and tabs
   grow from 29-30 px to 32-34 px so they can be tapped
 - header with logo, version, sea pill, level pill, beli pill, close and minimise
-- ten tabs with a sliding accent marker
+- eleven tabs in the sidebar, each with a gradient icon tile and the active row
+  filled
 - cards with section headings, gradient sliders, cycling selects
 - animated toggles, press feedback on every button, hover glow
 - the top accent bar's gradient rotates the whole time
@@ -363,8 +368,9 @@ floating reopen button.
   fallback both exist for that reason.
 - Chest farming uses the chest `ProximityPrompt`; executors that block
   `fireproximityprompt` cannot collect chests.
-- Remote spy is not needed. The hub uses the game's own quest table and the same
-  remote calls its scripts use, so there is no hook to install.
+- Remote Spy is off by default and is the only part that installs a hook, and
+  only while the Dev tab toggle is on. The rest of the hub uses the game's own
+  quest table and the same remote calls its scripts use, so it needs no hook.
 - Unpacking the protected build costs about 0.25 s once, at load time, and nothing
   afterwards (measured in plain Lua 5.4 with native integer bit ops).
 - `_G.MIDNIGHT_HUB_STATS()` returns kills, elapsed seconds, whether a flight is
