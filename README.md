@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.9.2**.
+Free, keyless Blox Fruits hub. Version **v1.10.0**.
 
 ## Dev tab
 
@@ -53,11 +53,22 @@ clamped to **400** everywhere; the default is 150.
 
 ## Look
 
-Navy glass with violet-to-cyan accents: a gradient hairline borders the window,
-every card, every toggle and every notification. The sidebar gives each tab a
-small gradient icon tile and fills the active row; buttons and toggles are
-filled gradients; sliders have a white thumb; notifications are coloured cards
-with an icon badge (+ success, ! error, i info, ^ warning).
+Near-black navy glass with violet-to-cyan accents, styled after the Midnight X
+Hub reference pack: a soft violet-to-cyan glow frame sits behind the window and
+follows it while you drag it, and a brighter 2 px gradient hairline borders the
+window. The header carries the logo tile, the three-colour "Midnight X Hub"
+wordmark and one rounded dark pill holding the minimise and close buttons on the
+right. The floating reopen button is a dark circle with a gradient ring.
+
+The sidebar gives each tab a small icon tile; the active row is filled with a
+violet-to-indigo gradient. Cards have a violet-tinted dark gradient, a hairline
+border and a small gradient tick before the bold title. Accent buttons are
+filled violet-to-cyan gradients with a chevron; plain buttons, sliders and
+dropdowns use the darker card fill with a hairline border. Toggles use the
+violet-to-indigo track with a white knob when on and a grey knob when off.
+Notifications are coloured cards with a tinted border gradient, a filled round
+icon badge (+ success, ! error, i info, ^ warning) and an "x" close button; they
+slide in and fade after 4 seconds.
 
 `MidnightHub.lua` in this repo is a **protected build**: an encrypted payload
 that decrypts itself inside the executor. The readable source is not published
@@ -89,7 +100,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 That is the only line. There is no key system, no second loader and no extra
-file. If an executor has cached an older copy, add `?v=1.9.2` to the URL or use
+file. If an executor has cached an older copy, add `?v=1.10.0` to the URL or use
 the jsDelivr mirror:
 
 ```lua
@@ -143,7 +154,7 @@ writes and 80-stud `PivotTo` hops. Each of those is a teleport as far as the
 server is concerned, and a teleport is what it reverts or kicks for. Neither
 mechanism exists in this build.
 
-`Teleport > Fly Speed` runs 40 to **300** studs per second, default **120**. If
+`Teleport > Fly Speed` runs 40 to **400** studs per second, default **150**. If
 you still get pulled back or kicked on a strict server, lower it further - the
 hub cannot make a server accept a speed the game's own checks reject, it can only
 stay under them.
@@ -201,17 +212,21 @@ word `Fruit` in its name, so `Dark Blade` still counts as a sword.
 
 The M1 is a real mouse click (`mouse1click`, then `mouse1press`/`mouse1release`,
 then `VirtualInputManager`, then `VirtualUser:ClickButton1`, then
-`VirtualUser:Button1Down`/`Button1Up`) **followed by `Tool:Activate` on every
-single swing**. The click comes first because Blox Fruits weapons swing from the
-mouse button, but an executor can report a click the game never receives - that
-silent failure is what made M1 look dead on some executors - so the game's own
-swing path is always fired as well. The swing respects `Attack Delay`, so it
-cannot outrun the weapon's own cooldown.
+`VirtualUser:Button1Down`/`Button1Up`). The click comes first because Blox
+Fruits weapons swing from the mouse button, but an executor can report a click
+the game never receives - that silent failure is what made M1 look dead on some
+executors. A `Tool.Activated` signal from the game is the proof that the swing
+was accepted; if it has not fired within 70 ms, `Tool:Activate` is called once
+as a fallback, so a normal swing plays its animation only once. The swing
+respects `Attack Delay`, so it cannot outrun the weapon's own cooldown.
+`Combat > Hide Swing Animations` (on by default) stops the playing swing, punch
+and M1 tracks; idle, walk and emote animations are left alone.
 
 `_G.MIDNIGHT_HUB_LAST_CLICK` records what the last swing actually did:
 `{ method = "mouse1click" | "mouse1press" | "virtualinput" | "clickbutton1" |
-"virtualuser" | "activate-only" | "equipping", action = "click+activate" |
-"click" | "none", weapon = "...", source = "forced" | "mode", mode = "..." }`.
+"virtualuser" | "activate-only" | "activate-fallback" | "equipping", action =
+"click" | "activate-only" | "activate" | "none", weapon = "...", source =
+"forced" | "mode", mode = "..." }`.
 That is the honest answer to "which path fires on my executor" - read it in game.
 
 The weapon is equipped for you and clicked on the attack timer. Time spent
@@ -249,14 +264,14 @@ Range goes up to 2000 studs.
   approach or the fight. A floor guard holds the body on the ground underneath
   it, so it cannot sink through the map, and it is re-applied after a respawn
 - if the mob is not spawned, flies to that quest's island so it streams in
-- **boss quest with no boss**: when the quest target is not in range after 8
-  seconds, the hub farms the nearest living **normal** NPC instead of standing
-  there, and the status reads `Farming: <npc> (no <boss>)`. Enemies with 2000+
-  max health are never picked as the fallback, so it cannot send you into another
-  boss. The quest target is re-checked every tick, so the moment the boss spawns
-  the hub switches back to it by itself
-- Teleport To Quest Mob, Accept Current Quest, Reload Quest Data, Auto Collect
-  Chests, live quest and farm status
+- **boss quest with no boss**: when the quest target is not loaded or not in
+  range, the hub falls back on the same tick to the nearest living **normal**
+  NPC instead of standing there, and the status reads `Farming: <npc>
+  (fallback)`. Enemies with 2000+ max health are never picked as the fallback,
+  so it cannot send you into another boss. The quest target is re-checked every
+  tick, so the moment the boss spawns the hub switches back to it by itself
+- Teleport To Quest Mob, Accept Current Quest, Auto Collect Chests, live quest
+  and farm status. The quest table reloads itself every 30 s
 - Teleport To Nearest Mob flies you to the closest loaded enemy, which is faster
   than the quest walk when the spawn is behind you
 - Session card: time in this server and how many mobs died while farming, with a
@@ -310,10 +325,13 @@ an island that exists.
 
 ## Other tabs
 
-- **Combat**: Kill Aura, aura range, attack delay, auto attack, weapon and
-  attack mode, auto Buso, auto Ken, haki shop, auto stats
-- **Fruit**: fruit roll, teleport to fruit, scan, Buy From Cousin, Check Stock
-- **Boss**: bosses built from what is loaded, auto boss farm, teleport, refresh
+- **Combat**: Kill Aura, Hide Swing Animations, aura range, attack delay,
+  attack mode, weapon picker, Equip Best Tool, auto Buso, auto Ken, Buy Buso, Buy
+  Ken, Buy Soru, auto stats
+- **Fruit**: fruit roll, teleport to fruit, a live "Found" label that scans on
+  its own, Buy From Cousin, Check Fruit Stock
+- **Boss**: bosses built from what is loaded (shown when the tab is built), auto
+  boss farm, Teleport To Boss
 - **Raid**: 20 chips, auto buy, buy, start raid, teleport to raid room
 - **Islands**: every island of the current sea, Rescan Map. See below for how the
   landing point is chosen
@@ -331,7 +349,7 @@ the character can never disagree:
 | --- | --- | --- |
 | Walk Speed | 16 - 300 | 16 |
 | Jump Power | 50 - 300 | 50 |
-| Fly Speed | 40 - 300 | 120 |
+| Fly Speed | 40 - 400 | 150 |
 
 A one-second sync loop pushes the slider values onto the humanoid (including
 after a respawn), which is what stops the "slider says 300, character moves at
@@ -349,15 +367,19 @@ floating reopen button.
   and a fit-to-viewport scale keeps it fully on screen down to a 0.5x phone
   viewport, so nothing is ever cut off. On compact screens rows, buttons and tabs
   grow from 29-30 px to 32-34 px so they can be tapped
-- header with logo, version, sea pill, level pill, beli pill, close and minimise
-- eleven tabs in the sidebar, each with a gradient icon tile and the active row
-  filled
-- cards with section headings, gradient sliders, cycling selects
+- header with logo, three-colour wordmark, sea pill, level pill, beli pill and
+  one rounded pill holding the minimise "-" and close "X" buttons
+- eleven tabs in the sidebar, each with an icon tile; the active row is a filled
+  violet-to-indigo gradient row
+- a violet-to-cyan glow frame behind the window that follows it while dragging
+- cards with a gradient tick before the bold title, section headings, gradient
+  sliders, cycling selects
 - animated toggles, press feedback on every button, hover glow
 - the top accent bar's gradient rotates the whole time
 - switching tabs slides the page in from the right
 - opening and hiding the window scales and fades it
-- notifications slide in from the right with a coloured edge
+- notifications slide in from the right as coloured cards with a tinted border
+  gradient, a round icon badge and an "x" close button
 - status bar with sea, mobs in range, quest count, FPS and ping
 
 ## Notes

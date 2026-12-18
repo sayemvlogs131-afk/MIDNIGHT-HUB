@@ -1,6 +1,51 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.10.0 - 2026-12-18
+--------------------
+New GUI, styled after the Midnight X Hub reference pack: violet glow shell,
+purple-to-cyan accents, pill window controls, coloured notification cards.
+
+WINDOW
+- A soft violet-to-cyan glow frame sits behind the window and follows it while
+  you drag it; the window border is now a brighter 2 px gradient hairline.
+- The header and window body use the deeper navy palette of the reference. The
+  logo tile has a violet-to-indigo gradient and a bright edge.
+- Minimise "-" and close "X" share one rounded dark pill in the top right, each
+  a 28 px round button with a violet hover fill.
+- The floating reopen button is a dark circle with a violet-to-cyan gradient
+  ring instead of a flat violet fill.
+- The glow fades in with the window on open and hides with the window.
+
+SIDEBAR AND CARDS
+- The active tab row is a solid violet-to-indigo gradient row; inactive rows
+  keep the outlined icon tile and dark text, and hover is a soft fill.
+- Cards get a 14 px corner radius, a violet-tinted dark gradient and a small
+  gradient tick before the bold title.
+
+CONTROLS
+- Toggles use the violet-to-indigo track, a grey knob when off and a white knob
+  when on, with a subtle hairline on the row.
+- Sliders, dropdowns and plain buttons use the darker card fill and a hairline
+  border; accent buttons keep the violet-to-cyan gradient and the chevron.
+
+NOTIFICATIONS
+- Coloured cards with a tinted border gradient, a filled round icon badge and an
+  "x" close button; they still slide in and fade after 4 s.
+
+VERSION TEXT
+- The source header comment, build.py and the protected loader header now all
+  say 1.10.0 (they still said 1.3.0 / 1.3.1).
+- Loader line unchanged:
+  loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MIDNIGHT-HUB/refs/heads/main/MidnightHub.lua"))()
+
+VERIFIED
+- Source is ASCII only and parses; protected build round-trips and decrypts.
+- Mock: 1 window, 102 buttons, 0 runtime errors, clean destroy; a second copy
+  while running adds no window.
+- NOT verified live in a Roblox client: the rendered look was not viewed, so the
+  layout is checked by structure and geometry only.
+
 v1.9.2 - 2026-12-06
 -------------------
 One copy at a time, and the spy hook is never registered twice.
