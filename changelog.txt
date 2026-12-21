@@ -1,6 +1,64 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.10.1 - 2026-12-21
+--------------------
+Auto Farm Level fixed after a live Third Sea diagnosis.
+
+WHAT THE LIVE TEST FOUND (level 2163, Ice Cream Island)
+- The farm did pick the right quest (Ice Cream Commander, 8 kills) and flew to
+  the mob, but the character died in about 4 seconds of engaging, every time,
+  with only about 8k damage ever dealt. Respawn, loop, die again.
+- During a respawn Data.Level went missing and the quest picker returned the
+  first quest in the table; one wrong quest (Area1Quest #3 Diamond) was accepted.
+- The fallback skipped every mob with 2000+ max health, so in Third Sea (20k
+  health normal mobs) it never found a target.
+- The M1 click went to the real cursor pixel and usually missed the game view,
+  so Tool.Activated never fired and the swing fell back to Tool:Activate.
+
+AUTO FARM
+- Survival: at 35% health or less the farm breaks away from the pack, climbs
+  about 60 studs out of reach and waits for health to come back (65%, or a 20 s
+  cap) before it engages again. Status: "Healing: low health".
+- Quest cache: the last good level and quest are kept. A missing or lower
+  Level read no longer drops the farm to an old quest.
+- Quest tracker: the farm reads the game's tracker (QuestWindow.Title_1, e.g.
+  "Defeat 8 Ice Cream Commanders (3/8)"). When it shows the goal reached, says
+  complete, or is gone, StartQuest is called again after 1.5 s. While the
+  tracker shows progress no StartQuest is sent, so progress cannot be reset.
+- Fallback bosses: a mob is a boss only when it has 100k+ health, is 200+
+  levels above the player, or has far more health per level than a normal mob
+  (normal mobs have about 10 health per level; Cake Queen has 255k at 2175).
+  Third Sea normal mobs (20k health) are usable as fallback again. The Boss tab
+  uses the same rule.
+- Boss target check: a cached boss target only counts while its name still
+  matches the selected boss.
+
+M1 / AUTO ATTACK
+- The click goes through VirtualInputManager at the middle of the game view
+  (SendMouseMoveEvent, SendMouseButtonEvent down/up), then mousemove +
+  mouse1click, mouse1press/mouse1release, VirtualUser:ClickButton1, and
+  Button1Down/Button1Up.
+- The camera is pointed at the target mob before each swing, so the character
+  swings toward it.
+
+VERIFIED (mock harness only)
+- Source is ASCII only, loads and runs in the mock: 1 window, 102 buttons, 0
+  runtime errors, clean destroy, second copy refused.
+- Focused mock probes: quest accepted once with no HUD; quest kept when
+  Data.Level is set to 0; no extra StartQuest while the tracker shows (0/4);
+  one new StartQuest when the tracker shows (4/4); one new StartQuest when the
+  tracker is empty; Retreating=true with status "Healing: low health" at 20/100
+  health and back to false at 90/100.
+- Protected build rebuilt: 223,100 bytes, hash 0xb2e25c92, both copies
+  identical.
+- NOT verified live in this turn: the Roblox client and the Real tool were
+  closed when the build finished. The retreat recovery depends on the game's
+  own health regeneration, and the VirtualInputManager click path and camera
+  aim were not yet seen in a live client. Load it in Third Sea, turn on Auto
+  Farm Level and check that kills count up, the level rises and the status does
+  not sit on "Healing: low health" for long.
+
 v1.10.0 - 2026-12-18
 --------------------
 New GUI, styled after the Midnight X Hub reference pack: violet glow shell,

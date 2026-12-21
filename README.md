@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.10.0**.
+Free, keyless Blox Fruits hub. Version **v1.10.1**.
 
 ## Dev tab
 
@@ -45,6 +45,34 @@ then kill aura. A boss that is dead, missing or out of range never blocks the
 farm: the fallback happens on the same tick and the boss is picked up again when
 it spawns. Toggling any combat feature off stops the flight, the movement and
 the queued attack immediately.
+
+Live diagnosis in Third Sea (level 2163, Ice Cream Island) found why Auto Farm
+Level did not work, and each cause is fixed:
+
+- **Death loop.** The character flew into a pack of Ice Cream Commanders (20k
+  health each) and died in about 4 seconds, every time, for 8k damage dealt. The
+  farm now watches health: at 35% or less it breaks away from the pack, climbs
+  about 60 studs out of reach and waits for health to come back (65% or a 20 s
+  cap) before it engages again. The status line shows `Healing: low health`.
+- **Quest picker jump.** A missing `Data.Level` read (for example during a
+  respawn) made the picker return the first quest in the table, which is how one
+  wrong quest (`Area1Quest #3 Diamond`) was accepted. The last good level and
+  quest are cached, and a missing or lower read keeps the cached quest.
+- **Quest finished but never accepted again.** The farm now reads the game's
+  quest tracker (`QuestWindow.Title_1`, e.g. `Defeat 8 Ice Cream Commanders
+  (3/8)`). When it shows the goal reached (`8/8`), says complete, or is gone, the
+  farm accepts the quest again after 1.5 s. While the tracker shows progress it
+  does not call `StartQuest`, so progress cannot be reset.
+- **Fallback found nothing in Third Sea.** The old fallback skipped every mob
+  with 2000+ max health, and every Third Sea normal mob has 20k. A mob is now
+  treated as a boss only when it has 100k+ health, is 200+ levels above the
+  player, or has far more health per level than a normal mob (normal mobs have
+  about 10 health per level; Cake Queen has 255k at level 2175). The Boss tab
+  uses the same rule.
+- **M1 missed the mob.** The click went to the real cursor pixel, often on the
+  hub window, so `Tool.Activated` never fired. The click now goes through
+  `VirtualInputManager` at the middle of the game view, and the camera is turned
+  to face the target before each swing, so the hit lands on the mob.
 
 ## Fly
 
@@ -100,7 +128,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 That is the only line. There is no key system, no second loader and no extra
-file. If an executor has cached an older copy, add `?v=1.10.0` to the URL or use
+file. If an executor has cached an older copy, add `?v=1.10.1` to the URL or use
 the jsDelivr mirror:
 
 ```lua
@@ -210,14 +238,17 @@ Melee used to fall back to "any weapon at all", which is why it grabbed a fruit 
 a gun. Each mode now only accepts its own kind, and a fruit is recognised by the
 word `Fruit` in its name, so `Dark Blade` still counts as a sword.
 
-The M1 is a real mouse click (`mouse1click`, then `mouse1press`/`mouse1release`,
-then `VirtualInputManager`, then `VirtualUser:ClickButton1`, then
-`VirtualUser:Button1Down`/`Button1Up`). The click comes first because Blox
-Fruits weapons swing from the mouse button, but an executor can report a click
-the game never receives - that silent failure is what made M1 look dead on some
-executors. A `Tool.Activated` signal from the game is the proof that the swing
-was accepted; if it has not fired within 70 ms, `Tool:Activate` is called once
-as a fallback, so a normal swing plays its animation only once. The swing
+The M1 is a real mouse click at the middle of the game view. It goes through
+`VirtualInputManager` (`SendMouseMoveEvent`, then `SendMouseButtonEvent` down and
+up) first, then `mousemove` + `mouse1click`, `mouse1press`/`mouse1release`,
+`VirtualUser:ClickButton1`, and `VirtualUser:Button1Down`/`Button1Up`. The click
+comes first because Blox Fruits weapons swing from the mouse button, and the
+middle of the view is used because a click at the real cursor pixel often lands
+on the hub window. Before each swing the camera is pointed at the target mob,
+because the character swings toward the camera. A `Tool.Activated` signal from
+the game is the proof that the swing was accepted; if it has not fired within
+70 ms, `Tool:Activate` is called once as a fallback, so a normal swing plays its
+animation only once. The swing
 respects `Attack Delay`, so it cannot outrun the weapon's own cooldown.
 `Combat > Hide Swing Animations` (on by default) stops the playing swing, punch
 and M1 tracks; idle, walk and emote animations are left alone.
@@ -267,9 +298,17 @@ Range goes up to 2000 studs.
 - **boss quest with no boss**: when the quest target is not loaded or not in
   range, the hub falls back on the same tick to the nearest living **normal**
   NPC instead of standing there, and the status reads `Farming: <npc>
-  (fallback)`. Enemies with 2000+ max health are never picked as the fallback,
-  so it cannot send you into another boss. The quest target is re-checked every
-  tick, so the moment the boss spawns the hub switches back to it by itself
+  (fallback)`. Bosses (100k+ health, 200+ levels above the player, or far more
+  health per level than a normal mob) are never picked as the fallback, so it
+  cannot send you into another boss, while Third Sea normal mobs (20k health)
+  are usable. The quest target is re-checked every tick, so the moment the boss
+  spawns the hub switches back to it by itself
+- **survival**: at 35% health or less the farm breaks away and climbs out of
+  reach, then resumes at 65% health (or after 20 s). The status line reads
+  `Healing: low health`
+- **quest tracker**: the farm reads the game's quest tracker and accepts the
+  quest again when it is complete or gone, without resetting progress while it
+  is active
 - Teleport To Quest Mob, Accept Current Quest, Auto Collect Chests, live quest
   and farm status. The quest table reloads itself every 30 s
 - Teleport To Nearest Mob flies you to the closest loaded enemy, which is faster
