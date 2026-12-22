@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.10.1**.
+Free, keyless Blox Fruits hub. Version **v1.11.0**.
 
 ## Dev tab
 
@@ -128,7 +128,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 That is the only line. There is no key system, no second loader and no extra
-file. If an executor has cached an older copy, add `?v=1.10.1` to the URL or use
+file. If an executor has cached an older copy, add `?v=1.11.0` to the URL or use
 the jsDelivr mirror:
 
 ```lua

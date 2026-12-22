@@ -1,6 +1,36 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.11.0 - 2026-12-22
+--------------------
+Power update: every combat and loot loop acts faster and covers more.
+
+AUTO FARM AND COMBAT
+- Low-health retreat now covers every combat mode (Auto Farm, Boss Farm and
+  Kill Aura), not Auto Farm only, so boss runs also break away to heal.
+- Kill Aura works on its own: with Auto Farm and Auto Attack off it only picks
+  mobs inside the Aura Range and still swings, instead of going quiet or
+  dragging the character across the island.
+- Attack Delay now goes down to 0.05 s (was 0.08 s) and the default is 0.1 s.
+- Bring Mobs range defaults to 400 studs (was 250) and pauses while healing.
+
+AUTO STATS AND HAKI
+- Auto Allocate Stats adds one point every 0.2 s (was 0.5 s).
+- Auto Buso and Auto Ken refresh every 1.2 s (was 2.5 s).
+
+CHESTS AND FRUITS
+- Auto Collect Chests runs every 0.5 s (was 0.8 s), goes to the nearest chest
+  first, skips teleporting when it is already within 6 studs, and fires every
+  ProximityPrompt on the chest.
+- Teleport To Fruit also fires any ProximityPrompt on the fruit.
+
+NOTE
+- The local build is checked with the Roblox mock only: 0 runtime errors.
+  No live game test was possible (Roblox was closed).
+- v1.10.0 and v1.10.1 were never pushed to GitHub (git push returns 403), so
+  the live file stayed at v1.9.2. This release is published to GitHub through
+  the connected GitHub app instead.
+
 v1.10.1 - 2026-12-21
 --------------------
 Auto Farm Level fixed after a live Third Sea diagnosis.
