@@ -1,6 +1,44 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.11.1 - 2026-12-22
+--------------------
+M1 fix: the swing fires through Tool:Activate first and is confirmed by
+Tool.Activated, and the camera puts the mob under the player's cursor.
+
+M1 / AUTO ATTACK
+- Tool:Activate() is the first swing path. It fires Tool.Activated directly
+  (the live test in v1.10.1 saw Activated fire and the swing animate through
+  it), so it needs no mouse and no click API. The mouse-click chain is only
+  tried when Activate does not produce Activated.
+- Each click API is tried one at a time and the chain stops at the first one
+  that fires Tool.Activated. If nothing is confirmed within 70 ms,
+  Tool:Activate is called once more on the next farm tick, so a swing is not
+  lost and a swing is never sent twice by the normal path.
+- faceMob now aims the camera at the mob and turns it the extra few degrees
+  that put the mob under the player's own cursor, because Blox Fruits swings
+  where the cursor points (Mouse.Hit). The turn is clamped to 35 degrees and
+  the cursor is not moved, so the hub window stays usable.
+- Attack Delay default is 0.1 s in State too (it was still 0.15 s).
+- Combat > Hide Swing Animations is off by default, so swings are visible.
+- _G.MIDNIGHT_HUB_LAST_CLICK now has confirmed = true/false and reports
+  method = "activate", action = "activate" for the normal path. A swing with
+  no weapon in the mode logs the click API that was tried, or "none".
+
+VERIFIED (mock harness only)
+- Full mock: 1 window, 102 buttons, 101 clicks, 0 runtime errors, clean
+  destroy, second copy refused.
+- Focused probe with a Tool:Activate that fires Tool.Activated like the game:
+  the swing reports method "activate", action "activate", confirmed = true,
+  and no click is sent.
+- Protected build rebuilt: 229,140 bytes, hash 0x224bf861, both copies
+  identical.
+- NOT verified live in a Roblox client: Roblox was closed and the Real MCP
+  server was not running. Load it in the game and check that the swings play
+  and kills count up.
+- NOT published to GitHub: git push still returns 403 (the stored token has
+  read-only Contents). The live file stays at v1.9.2 until the token is fixed.
+
 v1.11.0 - 2026-12-22
 --------------------
 Power update: every combat and loot loop acts faster and covers more.

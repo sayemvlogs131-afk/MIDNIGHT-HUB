@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.11.0**.
+Free, keyless Blox Fruits hub. Version **v1.11.1**.
 
 ## Dev tab
 
@@ -69,10 +69,10 @@ Level did not work, and each cause is fixed:
   player, or has far more health per level than a normal mob (normal mobs have
   about 10 health per level; Cake Queen has 255k at level 2175). The Boss tab
   uses the same rule.
-- **M1 missed the mob.** The click went to the real cursor pixel, often on the
-  hub window, so `Tool.Activated` never fired. The click now goes through
-  `VirtualInputManager` at the middle of the game view, and the camera is turned
-  to face the target before each swing, so the hit lands on the mob.
+- **M1 missed the mob.** The swing now goes through `Tool:Activate()` first,
+  which fires `Tool.Activated` directly, and the camera is turned so the mob sits
+  under the player's cursor (Blox Fruits swings where the cursor points). See
+  **Attack modes** below.
 
 ## Fly
 
@@ -128,7 +128,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 That is the only line. There is no key system, no second loader and no extra
-file. If an executor has cached an older copy, add `?v=1.11.0` to the URL or use
+file. If an executor has cached an older copy, add `?v=1.11.1` to the URL or use
 the jsDelivr mirror:
 
 ```lua
@@ -238,27 +238,36 @@ Melee used to fall back to "any weapon at all", which is why it grabbed a fruit 
 a gun. Each mode now only accepts its own kind, and a fruit is recognised by the
 word `Fruit` in its name, so `Dark Blade` still counts as a sword.
 
-The M1 is a real mouse click at the middle of the game view. It goes through
+The M1 uses `Tool:Activate()` first. That is the game's own swing call: it fires
+`Tool.Activated` directly, so it works on every executor, needs no mouse, and
+never lands on the hub window. `Tool.Activated` is the proof that the game
+accepted the swing. Only when it does not fire does the hub try a real click on
+the target mob: `mouse1click`, `mouse1press`/`mouse1release`,
 `VirtualInputManager` (`SendMouseMoveEvent`, then `SendMouseButtonEvent` down and
-up) first, then `mousemove` + `mouse1click`, `mouse1press`/`mouse1release`,
-`VirtualUser:ClickButton1`, and `VirtualUser:Button1Down`/`Button1Up`. The click
-comes first because Blox Fruits weapons swing from the mouse button, and the
-middle of the view is used because a click at the real cursor pixel often lands
-on the hub window. Before each swing the camera is pointed at the target mob,
-because the character swings toward the camera. A `Tool.Activated` signal from
-the game is the proof that the swing was accepted; if it has not fired within
-70 ms, `Tool:Activate` is called once as a fallback, so a normal swing plays its
-animation only once. The swing
-respects `Attack Delay`, so it cannot outrun the weapon's own cooldown.
-`Combat > Hide Swing Animations` (on by default) stops the playing swing, punch
-and M1 tracks; idle, walk and emote animations are left alone.
+up), `VirtualUser:ClickButton1`, and `VirtualUser:Button1Down`/`Button1Up`. The
+chain stops at the first one that fires `Tool.Activated`. If nothing is confirmed
+within 70 ms, `Tool:Activate` is called again once on the next tick, so a swing
+is not lost.
+
+Before each swing the camera is aimed at the target mob, and then turned the
+extra few degrees that put the mob under the player's own cursor. Blox Fruits
+swings where the cursor points (`Mouse.Hit`), so this makes the swing land on the
+mob while the cursor stays where the player left it (the hub window stays
+usable). The turn is clamped to 35 degrees, so a cursor parked on the hub window
+cannot turn the camera away from the mob.
+
+The swing respects `Attack Delay` (default 0.1 s). `Combat > Hide Swing
+Animations` is now **off** by default, so swings are visible; when it is on it
+stops the playing swing, punch and M1 tracks, and leaves idle, walk and emote
+animations alone.
 
 `_G.MIDNIGHT_HUB_LAST_CLICK` records what the last swing actually did:
-`{ method = "mouse1click" | "mouse1press" | "virtualinput" | "clickbutton1" |
-"virtualuser" | "activate-only" | "activate-fallback" | "equipping", action =
-"click" | "activate-only" | "activate" | "none", weapon = "...", source =
+`{ method = "activate" | "mouse1click" | "mouse1press" | "virtualinput" |
+"clickbutton1" | "virtualuser" | "activate-fallback" | "equipping", action =
+"activate" | "click" | "none", confirmed = true | false, weapon = "...", source =
 "forced" | "mode", mode = "..." }`.
-That is the honest answer to "which path fires on my executor" - read it in game.
+`confirmed = true` means `Tool.Activated` fired for that swing.
+`method = "activate"` with `confirmed = true` is the normal result.
 
 The weapon is equipped for you and clicked on the attack timer. Time spent
 equipping does not consume the attack timer, so an equip can never eat a swing.
