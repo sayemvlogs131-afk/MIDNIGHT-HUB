@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.12.0**.
+Free, keyless Blox Fruits hub. Version **v1.12.1**.
 
 ## Dev tab
 
@@ -131,7 +131,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 That is the only line. There is no key system, no second loader and no extra
-file. If an executor has cached an older copy, add `?v=1.12.0` to the URL or use
+file. If an executor has cached an older copy, add `?v=1.12.1` to the URL or use
 the jsDelivr mirror:
 
 ```lua
@@ -268,6 +268,16 @@ Steps 1 to 4 send the hit without playing a swing animation. When step 4 or 5
 is used, any attack animation that starts in the next 0.5 s is stopped at once
 through `Animator.AnimationPlayed`, and the controller's basic attack tracks are
 stopped after every swing. Idle, walk, run, jump and fall are never touched.
+
+The silent hit is health-checked. After a silent hit the hub watches the target's
+health for 0.6 s. If the health drops, silent M1 stays in use. If the health is
+still the same after 0.6 s, that silent method is marked dead for 60 s and the
+next swing uses the normal `Tool:Activate()` swing instead (then a click, and the
+`Tool:Activate` retry). The fruit remote, register-hit, rig-hit and controller
+methods are checked one by one. A target change clears the pending sample, so
+switching mobs never counts as a failed silent hit.
+`_G.MIDNIGHT_HUB_LAST_SILENT_FALLBACK` records `{ method, mob, at }` for the last
+silent method that gave no damage.
 
 With `Silent M1` off, the old path runs: `Tool:Activate()` first (it fires
 `Tool.Activated` directly), then a click if `Activated` did not fire, with one

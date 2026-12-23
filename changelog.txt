@@ -1,6 +1,38 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.12.1 - 2026-12-23
+--------------------
+Silent M1 health check, and cleanup of the leftover HideSwing state and the
+repeated animation code.
+
+M1 / AUTO ATTACK
+- Health check: after a silent hit the hub compares the target Humanoid.Health
+  with the value from before the hit. If the health drops, silent M1 stays on.
+  If the health is unchanged after 0.6 s (State.SILENT_PROOF_TIME), that silent
+  method is marked dead for 60 s (State.SILENT_RECHECK) and the next swing uses
+  the normal Tool:Activate() swing, then the click chain and the retry. The
+  fruit remote, register-hit, rig-hit and controller methods are checked one
+  by one.
+- New diagnostic _G.MIDNIGHT_HUB_LAST_SILENT_FALLBACK = { method, mob, at }.
+- A target change clears the pending sample, so switching mobs never counts as
+  a failed silent hit.
+- Removed State.HideSwing (leftover from v1.11.1); State.SilentM1 is the only
+  switch now.
+- Animation code deduplicated: State.animName() and State.isAttackAnim() hold
+  the one attack-name list used by stopAttackAnims and hookAnimator.
+
+VERIFIED (mock harness only)
+- Full mock: 1 window, 102 buttons, 101 clicks, 0 runtime errors, clean
+  destroy, second copy refused.
+- Silent M1 probe: RegisterAttack (delay 0.0001) and RegisterHit called for
+  every swing with the target part; last click = register-hit/silent-hit.
+- Health check probe: with health drops the silent path stays on (last click
+  register-hit/silent-hit). With unchanged health for 0.6 s, register-hit is
+  marked dead, _G.MIDNIGHT_HUB_LAST_SILENT_FALLBACK = register-hit on Ocean
+  Prophet, and the next swing is the normal activate swing (activate/activate).
+- Animation probe: Attack1 track stopped 1 time, idle track stopped 0 times.
+
 v1.12.0 - 2026-12-23
 --------------------
 Silent M1: the hit is sent through the game's own M1 remotes, so the hands do
