@@ -1,6 +1,32 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.13.0 - 2026-12-23
+--------------------
+Silent M1 now covers every weapon type: Melee, Sword, Fruit and bare hand.
+
+M1 / AUTO ATTACK
+- Bare-hand path: when no tool is in hand (for example a fighting style that is
+  not a tool), the swing now sends RegisterAttack/RegisterHit first, then the
+  mouse click. Before, this path only clicked, so silent M1 never ran there.
+- Silent methods that give no damage are now tracked per attack mode
+  (State.silentKey, e.g. "Melee|register-hit"). A gun, which has no M1 hit
+  remote, can no longer turn silent M1 off for Melee, Sword or Fruit for 60 s.
+- _G.MIDNIGHT_HUB_LAST_SILENT_FALLBACK now also records the attack mode.
+- The notification for a failed silent hit names the attack mode.
+- README has a table of the silent method and fallback for each attack mode.
+
+VERIFIED (mock harness only)
+- Full mock: 1 window, 102 buttons, 101 clicks, 0 runtime errors, clean
+  destroy, second copy refused.
+- Silent per mode probe: Melee, Sword and Fruit each send register-hit with
+  their own tool; Gun with no gun tool sends register-hit with weapon = none.
+- Per-mode dead probe: with Melee|register-hit marked dead, Melee falls back to
+  activate/activate while Sword still uses register-hit/silent-hit.
+- Health check probe: unchanged health marks register-hit dead and the next
+  swing is the normal activate swing; a real health drop keeps it on.
+- Animation probe: Attack1 track stopped 1 time, idle track stopped 0 times.
+
 v1.12.2 - 2026-12-23
 --------------------
 Review of the silent M1 code. Cut two silent methods that were not worth their

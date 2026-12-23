@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.12.2**.
+Free, keyless Blox Fruits hub. Version **v1.13.0**.
 
 ## Dev tab
 
@@ -73,8 +73,10 @@ Level did not work, and each cause is fixed:
   default) sends the hit to the server through the game's own M1 remotes
   (`Modules.Net["RE/RegisterAttack"]` and `["RE/RegisterHit"]`, or the fruit
   tool's `LeftClickRemote`). There is no click and no `Tool.Activated`, so the
-  hit lands and the hands do not swing. If the mob's health does not drop, the
-  hub falls back to `Tool:Activate()` and a mouse click, and the swing
+  hit lands and the hands do not swing. It covers Melee (fighting style tool or
+  empty hands), Sword and Fruit; Gun mode has no silent remote and uses the
+  normal swing with the animation stopped. If the mob's health does not drop,
+  the hub falls back to `Tool:Activate()` and a mouse click, and the swing
   animation is stopped at once. See **Attack modes** below.
 
 ## Fly
@@ -131,7 +133,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 That is the only line. There is no key system, no second loader and no extra
-file. If an executor has cached an older copy, add `?v=1.12.2` to the URL or use
+file. If an executor has cached an older copy, add `?v=1.13.0` to the URL or use
 the jsDelivr mirror:
 
 ```lua
@@ -261,6 +263,20 @@ swing animation is played:
    `VirtualUser:Button1Down`/`Button1Up`). This is the fallback when no silent
    method can be used.
 
+Every attack mode uses the same chain, with the tool it picks for that mode:
+
+| Attack mode | Silent method | Normal fallback |
+|---|---|---|
+| Melee (fighting style tool, or no tool in hand) | `RegisterAttack`/`RegisterHit` | `Tool:Activate()`, then a click |
+| Sword | `RegisterAttack`/`RegisterHit` | `Tool:Activate()`, then a click |
+| Fruit | `LeftClickRemote`, then `RegisterAttack`/`RegisterHit` | `Tool:Activate()`, then a click |
+| Gun | none (guns have no M1 hit remote) | `Tool:Activate()`, then a click |
+
+The bare-hand path (no tool in hand) sends the same `RegisterAttack`/`RegisterHit`
+pair as a tool (`weapon = "none"` in `_G.MIDNIGHT_HUB_LAST_CLICK`). In Gun mode
+the first swing still tries `RegisterHit`; the health check then marks it dead
+for Gun mode and the hub uses the normal swing with the animation stopped.
+
 Steps 1 and 2 send the hit without playing a swing animation. On the normal
 swing, any attack animation that starts in the next 0.5 s is stopped at once
 through `Animator.AnimationPlayed`, and any attack-named track still playing
@@ -270,10 +286,12 @@ The silent hit is health-checked. After a silent hit the hub watches the target'
 health for 0.6 s. If the health drops, silent M1 stays in use. If the health is
 still the same after 0.6 s, that silent method is marked dead for 60 s and the
 next swing uses the normal swing instead. The fruit remote and register-hit
-methods are checked one by one. A target change, or a pause of more than 2 s
-before the next swing, clears the sample, so neither counts as a failed silent
-hit. `_G.MIDNIGHT_HUB_LAST_SILENT_FALLBACK` records `{ method, mob, at }` for the
-last silent method that gave no damage.
+methods are checked one by one, and dead methods are tracked per attack mode, so
+a method that gives no damage with one weapon type (for example a gun) never
+turns silent M1 off for another type. A target change, or a pause of more than
+2 s before the next swing, clears the sample, so neither counts as a failed
+silent hit. `_G.MIDNIGHT_HUB_LAST_SILENT_FALLBACK` records `{ method, mode, mob,
+at }` for the last silent method that gave no damage.
 
 With `Silent M1` off, the old path runs: `Tool:Activate()` first (it fires
 `Tool.Activated` directly), then a click if `Activated` did not fire, with one
@@ -292,7 +310,7 @@ The swing respects `Attack Delay` (default 0.1 s).
 "mouse1click" | "mouse1press" | "virtualinput" | "clickbutton1" | "virtualuser" |
 "activate-fallback" | "equipping", action = "silent-hit" | "activate" | "click" |
 "none", confirmed = true | false, hits = number, silent = true | false, weapon =
-"...", source = "forced" | "mode", mode = "..." }`. For the remote paths,
+"..." or "none" (no tool in hand), source = "forced" | "mode", mode = "..." }`. For the remote paths,
 `confirmed = true` means the hit was sent without an error (the server sends no
 reply); for the Activate and click paths it means `Tool.Activated` fired.
 
