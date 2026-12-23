@@ -1,6 +1,46 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.12.2 - 2026-12-23
+--------------------
+Review of the silent M1 code. Cut two silent methods that were not worth their
+complexity, and fixed small issues.
+
+M1 / AUTO ATTACK
+- Cut the "controller" silent method (activeController:attack()). It played the
+  swing animation and duplicated the normal Tool:Activate() path.
+- Cut the "rig-hit" silent method (old RigControllerEvent + Validator + RNG
+  upvalue edits). It only applies to old builds, and the normal swing already
+  covers those builds. State.combatController(), the RigLib lookup and the
+  upvalue edits are gone.
+- Silent M1 now tries: fruit LeftClickRemote, then RegisterAttack/RegisterHit,
+  then the normal Tool:Activate()/click swing. The health check covers the two
+  silent methods.
+- stopAttackAnims() only stops playing attack-named tracks on the animator; the
+  game-internal controller lookup is gone.
+- Removed the per-tick State.suppressSwing() call in the farm loop. The
+  animator hook and the stop after a normal swing cover it, so the hub does not
+  walk every animation track on every tick.
+- State.SilentUntil is set once per swing (0.5 s window) instead of once per
+  code path.
+- A failed remote send clears the cached remotes, so a replaced or broken
+  remote is found again on the next swing.
+- A health sample older than 2 s is dropped instead of counting as a failed
+  silent hit.
+- Turning Silent M1 off clears the dead methods, the pending sample and the
+  animation window.
+
+VERIFIED (mock harness only)
+- Full mock: 1 window, 102 buttons, 101 clicks, 0 runtime errors, clean
+  destroy, second copy refused.
+- Silent M1 probe: RegisterAttack (delay 0.0001) and RegisterHit called for
+  every swing with the target part; last click = register-hit/silent-hit.
+- Health check probe: with health drops the silent path stays on (last click
+  register-hit/silent-hit). With unchanged health for 0.6 s, register-hit is
+  marked dead, _G.MIDNIGHT_HUB_LAST_SILENT_FALLBACK = register-hit on Ocean
+  Prophet, and the next swing is the normal activate swing (activate/activate).
+- Animation probe: Attack1 track stopped 1 time, idle track stopped 0 times.
+
 v1.12.1 - 2026-12-23
 --------------------
 Silent M1 health check, and cleanup of the leftover HideSwing state and the

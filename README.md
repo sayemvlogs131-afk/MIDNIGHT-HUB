@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.12.1**.
+Free, keyless Blox Fruits hub. Version **v1.12.2**.
 
 ## Dev tab
 
@@ -71,11 +71,11 @@ Level did not work, and each cause is fixed:
   uses the same rule.
 - **M1 missed the mob, or showed the hands swinging.** Silent M1 (on by
   default) sends the hit to the server through the game's own M1 remotes
-  (`Modules.Net["RE/RegisterAttack"]` and `["RE/RegisterHit"]`, or
-  `RigControllerEvent("hit")` on older builds). There is no click and no
-  `Tool.Activated`, so the hit lands and the hands do not swing.
-  `Tool:Activate()` and a mouse click remain as fallbacks, and the swing
-  animation is stopped at once when they are used. See **Attack modes** below.
+  (`Modules.Net["RE/RegisterAttack"]` and `["RE/RegisterHit"]`, or the fruit
+  tool's `LeftClickRemote`). There is no click and no `Tool.Activated`, so the
+  hit lands and the hands do not swing. If the mob's health does not drop, the
+  hub falls back to `Tool:Activate()` and a mouse click, and the swing
+  animation is stopped at once. See **Attack modes** below.
 
 ## Fly
 
@@ -131,7 +131,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 That is the only line. There is no key system, no second loader and no extra
-file. If an executor has cached an older copy, add `?v=1.12.1` to the URL or use
+file. If an executor has cached an older copy, add `?v=1.12.2` to the URL or use
 the jsDelivr mirror:
 
 ```lua
@@ -255,29 +255,25 @@ swing animation is played:
    accepted too. `RegisterAttack` opens the swing and `RegisterHit` carries the
    parts to damage; there is no click and no `Tool.Activated`, so the hands do
    not move.
-3. Older builds: `RigControllerEvent:FireServer("weaponChange", weapon)`,
-   `Remotes.Validator`, then `RigControllerEvent:FireServer("hit", parts, 1, "")`.
-4. The game's combat controller attack: `activeController:attack()` with the
-   cooldown cleared and the hitbox set to 65 studs.
-5. `Tool:Activate()`, then the mouse-click chain: `mouse1click`,
+3. Normal swing (`Tool:Activate()`, then the mouse-click chain: `mouse1click`,
    `mouse1press`/`mouse1release`, `VirtualInputManager` (`SendMouseMoveEvent`,
    `SendMouseButtonEvent` down and up), `VirtualUser:ClickButton1`,
-   `VirtualUser:Button1Down`/`Button1Up`.
+   `VirtualUser:Button1Down`/`Button1Up`). This is the fallback when no silent
+   method can be used.
 
-Steps 1 to 4 send the hit without playing a swing animation. When step 4 or 5
-is used, any attack animation that starts in the next 0.5 s is stopped at once
-through `Animator.AnimationPlayed`, and the controller's basic attack tracks are
-stopped after every swing. Idle, walk, run, jump and fall are never touched.
+Steps 1 and 2 send the hit without playing a swing animation. On the normal
+swing, any attack animation that starts in the next 0.5 s is stopped at once
+through `Animator.AnimationPlayed`, and any attack-named track still playing
+after the swing is stopped too. Idle, walk, run, jump and fall are never touched.
 
 The silent hit is health-checked. After a silent hit the hub watches the target's
 health for 0.6 s. If the health drops, silent M1 stays in use. If the health is
 still the same after 0.6 s, that silent method is marked dead for 60 s and the
-next swing uses the normal `Tool:Activate()` swing instead (then a click, and the
-`Tool:Activate` retry). The fruit remote, register-hit, rig-hit and controller
-methods are checked one by one. A target change clears the pending sample, so
-switching mobs never counts as a failed silent hit.
-`_G.MIDNIGHT_HUB_LAST_SILENT_FALLBACK` records `{ method, mob, at }` for the last
-silent method that gave no damage.
+next swing uses the normal swing instead. The fruit remote and register-hit
+methods are checked one by one. A target change, or a pause of more than 2 s
+before the next swing, clears the sample, so neither counts as a failed silent
+hit. `_G.MIDNIGHT_HUB_LAST_SILENT_FALLBACK` records `{ method, mob, at }` for the
+last silent method that gave no damage.
 
 With `Silent M1` off, the old path runs: `Tool:Activate()` first (it fires
 `Tool.Activated` directly), then a click if `Activated` did not fire, with one
@@ -292,7 +288,7 @@ the mob.
 The swing respects `Attack Delay` (default 0.1 s).
 
 `_G.MIDNIGHT_HUB_LAST_CLICK` records what the last swing did: `{ method =
-"register-hit" | "fruit-remote" | "rig-hit" | "controller" | "activate" |
+"register-hit" | "fruit-remote" | "activate" |
 "mouse1click" | "mouse1press" | "virtualinput" | "clickbutton1" | "virtualuser" |
 "activate-fallback" | "equipping", action = "silent-hit" | "activate" | "click" |
 "none", confirmed = true | false, hits = number, silent = true | false, weapon =
