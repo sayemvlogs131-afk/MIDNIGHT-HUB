@@ -1,6 +1,38 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.12.0 - 2026-12-23
+--------------------
+Silent M1: the hit is sent through the game's own M1 remotes, so the hands do
+not swing. Everything else stays as in v1.11.1.
+
+M1 / AUTO ATTACK
+- New Silent M1 mode, on by default (Combat > Silent M1 (No Swing Animation)).
+- Current Blox Fruits M1: ReplicatedStorage.Modules.Net["RE/RegisterAttack"]
+  and ["RE/RegisterHit"] (plain RegisterAttack/RegisterHit also accepted).
+  RegisterAttack opens the swing, RegisterHit sends the target's Head or
+  HumanoidRootPart and a {mob, part} list for every living enemy inside 65
+  studs (State.M1Range). No click and no Tool.Activated, so no hand animation.
+- Fruit tools with LeftClickRemote use LeftClickRemote:FireServer(direction, combo).
+- Older builds: RigControllerEvent("weaponChange") + Validator + "hit".
+- Then the combat controller attack, then Tool:Activate() and the click chain.
+- Animation guard: Animator.AnimationPlayed stops any attack, swing, punch,
+  slash, kick or hit track that starts in the 0.5 s after a swing, and the
+  controller's basic attack tracks are stopped after every swing. Idle, walk,
+  run, jump and fall are never touched.
+- _G.MIDNIGHT_HUB_LAST_CLICK adds hits and silent, with the new methods
+  register-hit, fruit-remote, rig-hit and controller; action is "silent-hit".
+- Combat > Hide Swing Animations is now Combat > Silent M1 (No Swing
+  Animation), default on. State.SilentM1 = true, State.M1Range = 65.
+
+VERIFIED (mock harness only)
+- Full mock: 1 window, 102 buttons, 101 clicks, 0 runtime errors, clean
+  destroy, second copy refused.
+- Silent M1 probe: RegisterAttack (delay 0.0001) and RegisterHit called for
+  every swing with the target part (7 to 11 per mock run); last click =
+  register-hit/silent-hit.
+- Animation probe: Attack1 track stopped 1 time, idle track stopped 0 times.
+
 v1.11.1 - 2026-12-22
 --------------------
 M1 fix: the swing fires through Tool:Activate first and is confirmed by

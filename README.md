@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.11.1**.
+Free, keyless Blox Fruits hub. Version **v1.12.0**.
 
 ## Dev tab
 
@@ -69,10 +69,13 @@ Level did not work, and each cause is fixed:
   player, or has far more health per level than a normal mob (normal mobs have
   about 10 health per level; Cake Queen has 255k at level 2175). The Boss tab
   uses the same rule.
-- **M1 missed the mob.** The swing now goes through `Tool:Activate()` first,
-  which fires `Tool.Activated` directly, and the camera is turned so the mob sits
-  under the player's cursor (Blox Fruits swings where the cursor points). See
-  **Attack modes** below.
+- **M1 missed the mob, or showed the hands swinging.** Silent M1 (on by
+  default) sends the hit to the server through the game's own M1 remotes
+  (`Modules.Net["RE/RegisterAttack"]` and `["RE/RegisterHit"]`, or
+  `RigControllerEvent("hit")` on older builds). There is no click and no
+  `Tool.Activated`, so the hit lands and the hands do not swing.
+  `Tool:Activate()` and a mouse click remain as fallbacks, and the swing
+  animation is stopped at once when they are used. See **Attack modes** below.
 
 ## Fly
 
@@ -128,7 +131,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 That is the only line. There is no key system, no second loader and no extra
-file. If an executor has cached an older copy, add `?v=1.11.1` to the URL or use
+file. If an executor has cached an older copy, add `?v=1.12.0` to the URL or use
 the jsDelivr mirror:
 
 ```lua
@@ -238,36 +241,54 @@ Melee used to fall back to "any weapon at all", which is why it grabbed a fruit 
 a gun. Each mode now only accepts its own kind, and a fruit is recognised by the
 word `Fruit` in its name, so `Dark Blade` still counts as a sword.
 
-The M1 uses `Tool:Activate()` first. That is the game's own swing call: it fires
-`Tool.Activated` directly, so it works on every executor, needs no mouse, and
-never lands on the hub window. `Tool.Activated` is the proof that the game
-accepted the swing. Only when it does not fire does the hub try a real click on
-the target mob: `mouse1click`, `mouse1press`/`mouse1release`,
-`VirtualInputManager` (`SendMouseMoveEvent`, then `SendMouseButtonEvent` down and
-up), `VirtualUser:ClickButton1`, and `VirtualUser:Button1Down`/`Button1Up`. The
-chain stops at the first one that fires `Tool.Activated`. If nothing is confirmed
-within 70 ms, `Tool:Activate` is called again once on the next tick, so a swing
-is not lost.
+The M1 is **silent** by default: `Combat > Silent M1 (No Swing Animation)` is on.
+The hit is sent to the server through the game's own M1 remotes and no hand
+swing animation is played:
+
+1. Fruit tools that have a `LeftClickRemote` child:
+   `LeftClickRemote:FireServer(direction, combo)`, with the direction to the
+   target and the combo 1 to 4.
+2. `ReplicatedStorage.Modules.Net["RE/RegisterAttack"]` then
+   `["RE/RegisterHit"]` with the target's `Head` (or `HumanoidRootPart`) and a
+   list of `{mob, part}` for every living enemy inside 65 studs
+   (`State.M1Range`). The plain names `RegisterAttack` and `RegisterHit` are
+   accepted too. `RegisterAttack` opens the swing and `RegisterHit` carries the
+   parts to damage; there is no click and no `Tool.Activated`, so the hands do
+   not move.
+3. Older builds: `RigControllerEvent:FireServer("weaponChange", weapon)`,
+   `Remotes.Validator`, then `RigControllerEvent:FireServer("hit", parts, 1, "")`.
+4. The game's combat controller attack: `activeController:attack()` with the
+   cooldown cleared and the hitbox set to 65 studs.
+5. `Tool:Activate()`, then the mouse-click chain: `mouse1click`,
+   `mouse1press`/`mouse1release`, `VirtualInputManager` (`SendMouseMoveEvent`,
+   `SendMouseButtonEvent` down and up), `VirtualUser:ClickButton1`,
+   `VirtualUser:Button1Down`/`Button1Up`.
+
+Steps 1 to 4 send the hit without playing a swing animation. When step 4 or 5
+is used, any attack animation that starts in the next 0.5 s is stopped at once
+through `Animator.AnimationPlayed`, and the controller's basic attack tracks are
+stopped after every swing. Idle, walk, run, jump and fall are never touched.
+
+With `Silent M1` off, the old path runs: `Tool:Activate()` first (it fires
+`Tool.Activated` directly), then a click if `Activated` did not fire, with one
+`Tool:Activate` retry 70 ms later.
 
 Before each swing the camera is aimed at the target mob, and then turned the
-extra few degrees that put the mob under the player's own cursor. Blox Fruits
-swings where the cursor points (`Mouse.Hit`), so this makes the swing land on the
-mob while the cursor stays where the player left it (the hub window stays
-usable). The turn is clamped to 35 degrees, so a cursor parked on the hub window
-cannot turn the camera away from the mob.
+extra few degrees that put the mob under the player's own cursor, because Blox
+Fruits swings where the cursor points (`Mouse.Hit`). The turn is clamped to 35
+degrees, so a cursor parked on the hub window cannot turn the camera away from
+the mob.
 
-The swing respects `Attack Delay` (default 0.1 s). `Combat > Hide Swing
-Animations` is now **off** by default, so swings are visible; when it is on it
-stops the playing swing, punch and M1 tracks, and leaves idle, walk and emote
-animations alone.
+The swing respects `Attack Delay` (default 0.1 s).
 
-`_G.MIDNIGHT_HUB_LAST_CLICK` records what the last swing actually did:
-`{ method = "activate" | "mouse1click" | "mouse1press" | "virtualinput" |
-"clickbutton1" | "virtualuser" | "activate-fallback" | "equipping", action =
-"activate" | "click" | "none", confirmed = true | false, weapon = "...", source =
-"forced" | "mode", mode = "..." }`.
-`confirmed = true` means `Tool.Activated` fired for that swing.
-`method = "activate"` with `confirmed = true` is the normal result.
+`_G.MIDNIGHT_HUB_LAST_CLICK` records what the last swing did: `{ method =
+"register-hit" | "fruit-remote" | "rig-hit" | "controller" | "activate" |
+"mouse1click" | "mouse1press" | "virtualinput" | "clickbutton1" | "virtualuser" |
+"activate-fallback" | "equipping", action = "silent-hit" | "activate" | "click" |
+"none", confirmed = true | false, hits = number, silent = true | false, weapon =
+"...", source = "forced" | "mode", mode = "..." }`. For the remote paths,
+`confirmed = true` means the hit was sent without an error (the server sends no
+reply); for the Activate and click paths it means `Tool.Activated` fired.
 
 The weapon is equipped for you and clicked on the attack timer. Time spent
 equipping does not consume the attack timer, so an equip can never eat a swing.
@@ -373,7 +394,7 @@ an island that exists.
 
 ## Other tabs
 
-- **Combat**: Kill Aura, Hide Swing Animations, aura range, attack delay,
+- **Combat**: Kill Aura, Silent M1 (No Swing Animation), aura range, attack delay,
   attack mode, weapon picker, Equip Best Tool, auto Buso, auto Ken, Buy Buso, Buy
   Ken, Buy Soru, auto stats
 - **Fruit**: fruit roll, teleport to fruit, a live "Found" label that scans on
