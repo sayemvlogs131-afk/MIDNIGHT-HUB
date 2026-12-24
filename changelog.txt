@@ -1,6 +1,31 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.14.1 - 2026-12-24
+--------------------
+Review fixes for the Christmas tab and Update 31 changes.
+
+CHRISTMAS TAB
+- Auto Farm Krampus no longer changes the Boss tab: it does not set BossName or
+  Auto Farm Boss, and turning it off no longer clears them. While it is on, the
+  farm targets Krampus (search out to 20000 studs) and falls back to normal
+  farming when he is not loaded; the Boss tab choice stays as it is.
+- Event object scan simplified: one walk up to 3 levels under Workspace, with
+  no budget counter, no name-type variants and no map-last pass. Helpers cut
+  from four to two (findEventObject, useEvent); firePrompts, approachEvent and
+  collectGift are gone.
+- Gift name list trimmed to 11 names; Santa and Tree Elf name lists trimmed.
+- Candy reads the Data value or the Candy attribute, without a source string.
+- Auto Farm Krampus alone arms the farm loop; a Krampus idle status reads
+  "No Krampus - scanning mobs".
+- Go To Santa Claus and Go To Tree Elf still fly to the NPC and fire its prompt.
+
+VERIFIED (mock harness only)
+- Full mock and island check pass with 0 runtime errors.
+- Krampus probe: Auto Farm Krampus alone targets Krampus; with a Boss choice
+  (Ocean Prophet, Auto Farm Boss on) it still targets Krampus and keeps both
+  values; after it is turned off both values are still in place.
+
 v1.14.0 - 2026-12-24
 --------------------
 Update 31 (Christmas event and Venom rework) support plus a new Christmas tab.

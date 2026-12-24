@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.14.0**.
+Free, keyless Blox Fruits hub. Version **v1.14.1**.
 
 ## Dev tab
 
@@ -133,7 +133,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 That is the only line. There is no key system, no second loader and no extra
-file. If an executor has cached an older copy, add `?v=1.14.0` to the URL or use
+file. If an executor has cached an older copy, add `?v=1.14.1` to the URL or use
 the jsDelivr mirror:
 
 ```lua
@@ -458,17 +458,16 @@ How it works and what it cannot do:
   and Sea 2 the button fails with a note when the marker is missing outside the
   event.
 - **Gift boxes and presents** are found by name under Workspace (names like
-  `GiftBox`, `Gift`, `Present`, up to three levels deep, with a budget of 8000
-  objects per scan so a phone is not slowed down). `Auto Collect Gift Boxes`
-  flies to the nearest one and fires its `ProximityPrompt` every 0.5 s. A box
-  that needs hits instead of a prompt is not opened by this feature.
+  `GiftBox`, `Gift`, `Present`, up to three levels deep). `Auto Collect Gift
+  Boxes` flies to the nearest one and fires its `ProximityPrompt` every 0.5 s.
+  A box that needs hits instead of a prompt is not opened by this feature.
 - **Santa Claus, Tree Elf and Krampus** are found by name under Workspace too
   (`SantaClaus`, `TreeElf`, `Krampus`). The Santa and Tree Elf buttons fly to
   the NPC and fire its prompt once; dialogue choices still have to be clicked
-  by you. `Auto Farm Krampus` sets the boss target to `Krampus` and turns Auto
-  Farm Boss on; while that toggle is on the boss search reaches 20000 studs,
-  because Krampus is on his own island. The portal to him is opened by the
-  Tree Elf after 10 Christmas Stockings and 30 Christmas Ornaments.
+  by you. `Auto Farm Krampus` works on its own and never changes the Boss tab
+  selection: while it is on, the hub looks for Krampus first, out to 20000
+  studs, because Krampus is on his own island. The portal to him is opened by
+  the Tree Elf after 10 Christmas Stockings and 30 Christmas Ornaments.
 - **Candy** is read from any value in `LocalPlayer.Data` with `candy` in its
   name, or the `Candy` player attribute. If the game keeps it somewhere else
   the label says `Candy: not shown in player data`.
@@ -477,7 +476,8 @@ How it works and what it cannot do:
   candy, santa, treeElf, krampus, northPole and northPolePosition.
 
 This tab is checked in the mock harness only (North Pole landing from the
-marker, Santa prompt, gift box collection, Krampus boss target, labels). The
+marker, Santa prompt, gift box collection, Krampus target with the Boss tab
+selection kept, labels). The
 event object names are read from the live game at run time, so check the labels
 in game: if a count stays 0 while you stand next to the object, the live name is
 not in the list yet.
