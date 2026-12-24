@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.13.0**.
+Free, keyless Blox Fruits hub. Version **v1.14.0**.
 
 ## Dev tab
 
@@ -133,7 +133,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 That is the only line. There is no key system, no second loader and no extra
-file. If an executor has cached an older copy, add `?v=1.13.0` to the URL or use
+file. If an executor has cached an older copy, add `?v=1.14.0` to the URL or use
 the jsDelivr mirror:
 
 ```lua
@@ -412,9 +412,75 @@ on.
 `_G.MIDNIGHT_HUB_RESOLVE("Great Tree")` returns `{x, y, z, live}` - where that
 button would land - without moving the character.
 
-A static check runs over all three seas: 39 islands, every entry with a real
+A static check runs over all three seas: 41 islands, every entry with a real
 position, no duplicate labels per sea, and all 48 quest-to-island links pointing at
 an island that exists.
+
+The **North Pole** event island is in the list for Sea 1 and Sea 2 (next to
+Frozen Village and near Cursed Ship). Its live `North Pole` marker is used
+first; the saved point is the neighbour island, so a missing marker still lands
+beside the event. Sea 3 has it all year as Candy Island, which carries the same
+marker.
+
+## Christmas (Update 31)
+
+Blox Fruits Update 31 (24 December 2026) brought the Christmas event and the
+Venom rework. The **Christmas** tab (after Boss) holds the event tools.
+
+What the update added, as shown in the tab's Update 31 card:
+
+- **Venom rework**: Hydra and the new Crawler form. Fruit shards from sea lairs
+  unlock Crawler and the move upgrades.
+- **Northern Dragon**: the third Dragon form, unlocked at the Mysterious
+  Scientist on Castle on the Sea.
+- **Sea lairs**: sail until the danger meter is full. New islands open into
+  lairs that drop fruit shards and relics.
+- **Chef subclass**: the NPC at the back of Tiki Outpost (Third Sea).
+- **Christmas event** (24 December 2026 to 4 January 2027): Santa's present
+  deliveries and Krampus for candy, gift boxes with decorations for the big
+  tree, the Winter Gacha, and a free fruit every hour at the big tree on
+  25 December.
+
+The tab has:
+
+| Card | What it does |
+| --- | --- |
+| North Pole | `Go To North Pole`, `Go To Santa Claus`, `Go To Tree Elf`, and a label with the North Pole entry of this sea |
+| Gift Boxes and Presents | `Auto Collect Gift Boxes` toggle, `Collect Nearest Gift Box` button, count label |
+| Krampus | `Auto Farm Krampus` toggle and `Teleport To Krampus` button |
+| Candy and Elves | `Candy: n  |  Elves: n` label |
+| Update 31 | the update notes above |
+
+How it works and what it cannot do:
+
+- **North Pole**: `Go To North Pole` uses the game's `North Pole` location
+  marker first. The event island only exists while the event is on, so in Sea 1
+  and Sea 2 the button fails with a note when the marker is missing outside the
+  event.
+- **Gift boxes and presents** are found by name under Workspace (names like
+  `GiftBox`, `Gift`, `Present`, up to three levels deep, with a budget of 8000
+  objects per scan so a phone is not slowed down). `Auto Collect Gift Boxes`
+  flies to the nearest one and fires its `ProximityPrompt` every 0.5 s. A box
+  that needs hits instead of a prompt is not opened by this feature.
+- **Santa Claus, Tree Elf and Krampus** are found by name under Workspace too
+  (`SantaClaus`, `TreeElf`, `Krampus`). The Santa and Tree Elf buttons fly to
+  the NPC and fire its prompt once; dialogue choices still have to be clicked
+  by you. `Auto Farm Krampus` sets the boss target to `Krampus` and turns Auto
+  Farm Boss on; while that toggle is on the boss search reaches 20000 studs,
+  because Krampus is on his own island. The portal to him is opened by the
+  Tree Elf after 10 Christmas Stockings and 30 Christmas Ornaments.
+- **Candy** is read from any value in `LocalPlayer.Data` with `candy` in its
+  name, or the `Candy` player attribute. If the game keeps it somewhere else
+  the label says `Candy: not shown in player data`.
+- **Elves** are living enemies in `Workspace.Enemies` with `elf` in the name.
+- `_G.MIDNIGHT_HUB_CHRISTMAS()` returns what the tab sees right now: gifts,
+  candy, santa, treeElf, krampus, northPole and northPolePosition.
+
+This tab is checked in the mock harness only (North Pole landing from the
+marker, Santa prompt, gift box collection, Krampus boss target, labels). The
+event object names are read from the live game at run time, so check the labels
+in game: if a count stays 0 while you stand next to the object, the live name is
+not in the list yet.
 
 ## Other tabs
 
@@ -425,6 +491,9 @@ an island that exists.
   its own, Buy From Cousin, Check Fruit Stock
 - **Boss**: bosses built from what is loaded (shown when the tab is built), auto
   boss farm, Teleport To Boss
+- **Christmas** (Update 31): North Pole, Santa Claus, Tree Elf, gift boxes and
+  presents, Krampus, candy and Elves, and the update notes. See above for how it
+  works
 - **Raid**: 20 chips, auto buy, buy, start raid, teleport to raid room
 - **Islands**: every island of the current sea, Rescan Map. See below for how the
   landing point is chosen
@@ -462,8 +531,9 @@ floating reopen button.
   grow from 29-30 px to 32-34 px so they can be tapped
 - header with logo, three-colour wordmark, sea pill, level pill, beli pill and
   one rounded pill holding the minimise "-" and close "X" buttons
-- eleven tabs in the sidebar, each with an icon tile; the active row is a filled
-  violet-to-indigo gradient row
+- twelve tabs in the sidebar, each with an icon tile; the active row is a filled
+  violet-to-indigo gradient row. The sidebar scrolls when the rows do not fit,
+  so the last tab is never cut off on a compact screen
 - a violet-to-cyan glow frame behind the window that follows it while dragging
 - cards with a gradient tick before the bold title, section headings, gradient
   sliders, cycling selects
@@ -492,8 +562,9 @@ floating reopen button.
   running, how many flights started, frames in the last flight, the distance it
   ended at and any flight error - next to `_G.MIDNIGHT_HUB_STATE`,
   `_G.MIDNIGHT_HUB_DESTROY`, `_G.MIDNIGHT_HUB_TELEPORT(x, y, z)`,
-  `_G.MIDNIGHT_HUB_RESOLVE(islandLabel)` and `_G.MIDNIGHT_HUB_SWING()`, which
-  swings once with the current Attack Mode and returns the last-click table.
+  `_G.MIDNIGHT_HUB_RESOLVE(islandLabel)`, `_G.MIDNIGHT_HUB_CHRISTMAS()` and
+  `_G.MIDNIGHT_HUB_SWING()`, which swings once with the current Attack Mode and
+  returns the last-click table.
 
 ## Disclaimer
 

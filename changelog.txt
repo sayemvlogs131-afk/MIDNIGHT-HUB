@@ -1,6 +1,49 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.14.0 - 2026-12-24
+--------------------
+Update 31 (Christmas event and Venom rework) support plus a new Christmas tab.
+
+CHRISTMAS TAB (Update 31)
+- New tab after Boss: North Pole travel, Santa Claus, Tree Elf, gift boxes and
+  presents, Krampus, candy and Elves, and an Update 31 card.
+- Go To North Pole uses the game's own "North Pole" location marker. The event
+  island is added to the Island list for Sea 1 (saved neighbour: Frozen
+  Village) and Sea 2 (Cursed Ship); Sea 3 keeps Candy Island, which carries
+  the marker all year.
+- Auto Collect Gift Boxes and Collect Nearest Gift Box find gift boxes and
+  presents by name under Workspace (bounded scan, 8000 objects, 3 levels) and
+  fire their ProximityPrompts; a count label shows how many are loaded.
+- Go To Santa Claus and Go To Tree Elf fly to the NPC and fire its prompt once.
+- Auto Farm Krampus sets the boss target to Krampus and turns Auto Farm Boss
+  on; the boss search reaches 20000 studs while that toggle is on. Teleport To
+  Krampus uses the enemy folder first, then the Workspace name scan.
+- Candy label reads any LocalPlayer.Data value with "candy" in its name or the
+  Candy attribute; Elves label counts living enemies with "elf" in the name.
+- _G.MIDNIGHT_HUB_CHRISTMAS() returns what the tab sees right now.
+
+UI
+- Sidebar is a ScrollingFrame so the twelfth tab fits on compact screens.
+- The tab list, mock probes and docs are updated.
+
+NOT CHANGED
+- Auto farm, silent M1, fly, ESP, island travel and every other feature keep
+  their v1.13.0 behaviour.
+
+VERIFIED (mock harness only)
+- Full mock: 1 window, 110 buttons, 109 clicks, 0 runtime errors, clean
+  destroy, second copy refused.
+- Christmas probes: North Pole lands 3.9 studs from the marker landing point;
+  Go To Santa Claus fires TalkToSanta 4.7 studs from Santa; Auto Collect Gift
+  Boxes fires GiftPrompt and ends 4.1 studs from the box; Auto Farm Krampus
+  arms with status "Boss: Krampus" and turns cleanly off; labels read
+  "Gift boxes found: 1", "Candy: 245", "North Pole: Candy Island  |  sea 3".
+- _G.MIDNIGHT_HUB_CHRISTMAS(): gifts=1 candy=245 santa=true treeElf=false
+  krampus=true north=Candy Island.
+- Island static check: 41 islands, 48 quest links, ISLAND TABLES OK.
+- Not tested in a live game: the event object names are runtime-detected.
+
 v1.13.0 - 2026-12-23
 --------------------
 Silent M1 now covers every weapon type: Melee, Sword, Fruit and bare hand.
