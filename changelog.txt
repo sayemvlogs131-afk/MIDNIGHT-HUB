@@ -1,6 +1,49 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.15.0 - 2026-12-26
+--------------------
+Live fixes from a real executor session (Blox Fruits Third Sea, alt account).
+
+GUI
+- Photo: the header badge and the floating reopen (show/hide) toggle button now
+  show the Midnight photo edge to edge, clipped to the rounded tile and to the
+  circle, with the gradient ring on top. The photo also replaces the old
+  background asset that never loaded, so the window backdrop is visible again.
+- Sidebar: 2 px gaps and smaller padding make all twelve tabs, including
+  Settings and Dev, fit on a desktop without clipping. A 2 px accent scrollbar
+  appears only when the rows do not fit on a compact screen.
+- Toggle switches: the track is centred on the row (10.5 px), the click target
+  sits above the track and knob, and every switch registers a setter so
+  State.setToggle can move it when a feature stops itself.
+- Toggle sync: Fly turns its switch off when the flight stops by itself or
+  cannot start; Remote Spy turns its switch off when the hook is refused or
+  turned off.
+- Farm page: the Quest label now shows the current-level quest while Auto Farm
+  is off instead of staying on "Quest: reading...".
+
+CHRISTMAS TAB
+- Candy scan no longer reads .Value on every Data child: the live Data folder
+  holds folders (FruitShards, Stats, Stars) and the error killed the Christmas
+  loop, so Candy and North Pole labels stayed on "scanning..." forever.
+- getValue uses the same guarded read for the same reason.
+- The Christmas loop now keeps updating the gift count, Candy and Elves, and
+  North Pole labels in the live client.
+
+VERIFIED (live client + mock)
+- Live (Real executor, Third Sea, Fahim99880): v1.15.0 loaded with 0 runtime
+  errors; North Pole label "North Pole: Candy Island  |  sea 3"; gift label
+  "Gift boxes found: 83  |  nearest 51 studs"; Candy label "Candy: not shown
+  in player data  |  Elves: 0" (this account has no Candy value in player
+  data); all twelve tabs inside the sidebar; header badge and reopen button
+  photo exactly 32x32 and 52x52; backdrop image loaded.
+- Live toggle test: Auto Collect Gift Boxes on/off moves the knob 24/3 and
+  State.ChristmasGifts true/false; Fly on is true/24 and _G.MIDNIGHT_HUB_FLY(false)
+  turns both State.Fly and the switch off (knob 3); close X hides the window and
+  shows the reopen button, clicking it opens the window again.
+- Mock harness: 1 window, 110 buttons, 109 clicks, 0 runtime errors, clean
+  destroy, second copy refused; Christmas probes unchanged.
+
 v1.14.1 - 2026-12-24
 --------------------
 Review fixes for the Christmas tab and Update 31 changes.

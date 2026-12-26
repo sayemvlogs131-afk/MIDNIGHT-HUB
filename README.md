@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.14.1**.
+Free, keyless Blox Fruits hub. Version **v1.15.0**.
 
 ## Dev tab
 
@@ -91,7 +91,10 @@ Hub reference pack: a soft violet-to-cyan glow frame sits behind the window and
 follows it while you drag it, and a brighter 2 px gradient hairline borders the
 window. The header carries the logo tile, the three-colour "Midnight X Hub"
 wordmark and one rounded dark pill holding the minimise and close buttons on the
-right. The floating reopen button is a dark circle with a gradient ring.
+right. The Midnight photo fills the header badge and the floating reopen toggle
+button edge to edge (clipped to the rounded tile and the circle), with the
+violet-to-cyan ring on top. The same photo is the faint backdrop behind the
+window content.
 
 The sidebar gives each tab a small icon tile; the active row is filled with a
 violet-to-indigo gradient. Cards have a violet-tinted dark gradient, a hairline
@@ -133,7 +136,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 That is the only line. There is no key system, no second loader and no extra
-file. If an executor has cached an older copy, add `?v=1.14.1` to the URL or use
+file. If an executor has cached an older copy, add `?v=1.15.0` to the URL or use
 the jsDelivr mirror:
 
 ```lua
@@ -521,9 +524,9 @@ after a respawn), which is what stops the "slider says 300, character moves at
 
 ## Interface
 
-Two-column dark window, purple to cyan, with the hub artwork behind the content
-(darkened so text stays readable) and the logo in the header badge and inside the
-floating reopen button.
+Two-column dark window, purple to cyan, with the Midnight photo behind the
+content (darkened so text stays readable) and the same photo filling the header
+badge and the floating reopen toggle button.
 
 - responsive: the window is 660x486 on a desktop and 600x470 on a small screen,
   and a fit-to-viewport scale keeps it fully on screen down to a 0.5x phone
@@ -532,12 +535,14 @@ floating reopen button.
 - header with logo, three-colour wordmark, sea pill, level pill, beli pill and
   one rounded pill holding the minimise "-" and close "X" buttons
 - twelve tabs in the sidebar, each with an icon tile; the active row is a filled
-  violet-to-indigo gradient row. The sidebar scrolls when the rows do not fit,
-  so the last tab is never cut off on a compact screen
+  violet-to-indigo gradient row. All twelve rows fit on a desktop; on a compact
+  screen the sidebar scrolls with a thin accent scrollbar, so the last tab is
+  never cut off
 - a violet-to-cyan glow frame behind the window that follows it while dragging
 - cards with a gradient tick before the bold title, section headings, gradient
   sliders, cycling selects
-- animated toggles, press feedback on every button, hover glow
+- animated toggles that stay in sync when a feature stops itself, press
+  feedback on every button, hover glow
 - the top accent bar's gradient rotates the whole time
 - switching tabs slides the page in from the right
 - opening and hiding the window scales and fades it
