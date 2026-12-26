@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.15.0**.
+Free, keyless Blox Fruits hub. Version **v1.15.1**.
 
 ## Dev tab
 
@@ -84,6 +84,14 @@ Level did not work, and each cause is fixed:
 Fly (W A S D) flies with one connection, Space up, LeftCtrl down. Speed is
 clamped to **400** everywhere; the default is 150.
 
+Fly does not stop itself. A death, a respawn, a fruit flight power, a hub
+teleport or a stop button cannot switch it off: the connection stays on, waits
+for a live body, and puts `PlatformStand` back every frame while the switch is
+on. While a hub teleport or auto-flight steers the body, Fly leaves the
+velocity to it and takes over again on arrival. With no key held, Fly holds the
+hover altitude, so gravity or a power shove cannot drag the body down. Only
+turning the switch off (or Destroy Hub) stops it.
+
 ## Look
 
 Near-black navy glass with violet-to-cyan accents, styled after the Midnight X
@@ -136,7 +144,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 That is the only line. There is no key system, no second loader and no extra
-file. If an executor has cached an older copy, add `?v=1.15.0` to the URL or use
+file. If an executor has cached an older copy, add `?v=1.15.1` to the URL or use
 the jsDelivr mirror:
 
 ```lua
@@ -169,7 +177,8 @@ waypoint, coordinates, player, `_G.MIDNIGHT_HUB_TELEPORT` - flies:
   first frame and then has to be corrected
 - it finishes 4 studs out and stops dead. There is no arrival snap, because a
   snap is a teleport, and teleports are what get a character kicked
-- `PlatformStand` is set for the trip and always released afterwards
+- `PlatformStand` is set for the trip and always released afterwards, except
+  while the Fly switch is on: then the Fly loop keeps the body in flight
 - NoClip is always on, so terrain cannot stop the trip
 - a newer teleport cancels the older one and `Stop Flight` cancels everything
 - the frame budget scales with distance (about 1.5x the trip at cruise speed)

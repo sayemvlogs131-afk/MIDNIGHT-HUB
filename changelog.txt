@@ -1,6 +1,27 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.15.1 - 2026-12-26
+--------------------
+Fly never stops itself.
+
+- Fly loop: a missing or dead body (death, respawn) no longer calls flyStop.
+  The connection stays on, waits, and takes the next body; the switch stays on.
+- Fly loop: PlatformStand is put back every frame and Sit is cleared, so a fruit
+  flight power or the game's state machine cannot drop the body out of flight
+  while the switch is on.
+- releaseFlight (end of a hub teleport or auto-flight) and State.halt no longer
+  clear PlatformStand while Fly is on, so a finished teleport or a stopped farm
+  keeps the Fly switch flying.
+- Fly loop: while a hub teleport or auto-flight is steering the body
+  (flightBusy), Fly leaves its velocity alone and takes over again on arrival,
+  so teleport buttons still work with the Fly switch on.
+- Fly hover: with no key held, PlatformStand plus zero velocity still let
+  gravity sink the body (about 5 studs/s at 20 fps). Fly now holds the hover
+  altitude it started at and pulls back to it after a shove (up to 60 studs/s);
+  a gap over 250 studs counts as a teleport or respawn and locks the new height.
+- Destroy Hub now disconnects the Fly connection.
+
 v1.15.0 - 2026-12-26
 --------------------
 Live fixes from a real executor session (Blox Fruits Third Sea, alt account).
