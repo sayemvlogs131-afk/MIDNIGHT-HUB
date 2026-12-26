@@ -1,6 +1,18 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.15.2 - 2026-12-26
+--------------------
+Crash fix in objectPosition (chest scan and event scan).
+
+- Workspace.ChestModels can contain a Folder with "chest" in its name. The
+  auto-chest loop passed it to objectPosition, which read .PrimaryPart straight
+  and threw "PrimaryPart is not a valid member of Folder" every 0.5 s.
+- objectPosition now asks only Models for PrimaryPart, guards PrimaryPart,
+  GetPivot and the BasePart fallback with pcall, and returns nil for a Folder
+  with no part inside, so the scan skips it instead of erroring.
+- No change to the loader line or the version 1.15.1 Fly/Christmas fixes.
+
 v1.15.1 - 2026-12-26
 --------------------
 Fly never stops itself.
