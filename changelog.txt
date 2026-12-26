@@ -1,6 +1,25 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.15.3 - 2026-12-26
+--------------------
+Auto Collect Chests works with the current chest system.
+
+- Current Blox Fruits chests are Parts named Chest1, Chest2 and Chest3. A
+  loaded chest sits in its island's Details folder; the game parks the rest in
+  ReplicatedStorage.Unloaded.Chests while their island is unloaded. Pickup
+  happens by touching the chest part, not with a ProximityPrompt.
+- findChests now reads those chest parts and the display models in
+  Workspace.ChestModels. A part counts only when CanTouch is true and
+  IsDisabled is not true, so empty placeholders are skipped.
+- Auto Collect Chests picks the nearest active chest, even on an island that is
+  not loaded yet, flies to it, and then drifts the body into the chest so the
+  touch pickup fires when the flight stops a few studs short. The old
+  ProximityPrompt call is kept as a no-op for old chest layouts.
+- Chest ESP skips parked chests that are not in Workspace, because they cannot
+  be drawn.
+- No change to the loader line or the version 1.15.2 objectPosition fix.
+
 v1.15.2 - 2026-12-26
 --------------------
 Crash fix in objectPosition (chest scan and event scan).

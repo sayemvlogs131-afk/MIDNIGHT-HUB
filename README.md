@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.15.2**.
+Free, keyless Blox Fruits hub. Version **v1.15.3**.
 
 ## Dev tab
 
@@ -144,7 +144,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 That is the only line. There is no key system, no second loader and no extra
-file. If an executor has cached an older copy, add `?v=1.15.2` to the URL or use
+file. If an executor has cached an older copy, add `?v=1.15.3` to the URL or use
 the jsDelivr mirror:
 
 ```lua
@@ -565,8 +565,13 @@ badge and the floating reopen toggle button.
   If it is ever missing the tab says `no quest data`.
 - Mobs must be streamed in before they can be hit. `Bring Mobs` and the island
   fallback both exist for that reason.
-- Chest farming uses the chest `ProximityPrompt`; executors that block
-  `fireproximityprompt` cannot collect chests.
+- Chest farming touches the chest part. Current Blox Fruits chests are Parts
+  (`Chest1`, `Chest2`, `Chest3`) in an island's `Details` folder or parked in
+  `ReplicatedStorage.Unloaded.Chests` while the island is unloaded. Auto Collect
+  Chests reads those parts and the display models in `Workspace.ChestModels`,
+  flies to the nearest active chest, then drifts the body into it so the
+  game's touch pickup fires. A chest counts only when `CanTouch` is true and
+  `IsDisabled` is not true. A `ProximityPrompt` call is kept for old layouts.
 - Remote Spy is off by default and is the only part that installs a hook, and
   only while the Dev tab toggle is on. The rest of the hub uses the game's own
   quest table and the same remote calls its scripts use, so it needs no hook.
