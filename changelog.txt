@@ -1,6 +1,21 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.16.1 - 2026-12-30
+--------------------
+Remote Spy prints to the Roblox output in real time and starts on with the hub.
+
+- Every FireServer and InvokeServer call the client makes is printed to the
+  Roblox output (F9) as it happens:
+  "[Midnight Spy] <full remote name>  <method>(args)". The same calls still
+  show in the Dev tab list (last 80) with Copy Last Call and Clear Log. The
+  hub's own remote calls are printed too.
+- Remote Spy is on from load. If the executor has no namecall hook, the switch
+  turns itself back off at load.
+- The spy queue holds up to 1000 calls, the drain loop runs every 0.05 s, and
+  each call shows up to 10 arguments with strings up to 120 characters.
+- No change to the loader line, Fly, Silent M1 and Auto Collect Chests.
+
 v1.16.0 - 2026-12-30
 --------------------
 Chest timeout, chest count fix and a full GUI renewal.

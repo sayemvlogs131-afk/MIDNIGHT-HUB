@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.16.0**.
+Free, keyless Blox Fruits hub. Version **v1.16.1**.
 
 ## Dev tab
 
@@ -22,17 +22,23 @@ decompiler at all. A very long script shows its first 150,000 characters and
 the label says so; **Copy Source** takes the whole text.
 
 Remote Spy: hooks `__namecall` via `hookmetamethod` (raw metatable fallback),
-logs FireServer/InvokeServer calls with their arguments and passes every call
-through untouched. The hook itself only queues the call (capped at 250
-entries): the log line is built by a separate 0.1 s loop outside the hook,
-because building it inside `__namecall` (a `GetFullName` on the remote or on an
-argument) is another namecall and re-enters the hook - that recursion is what
-produced a console full of `C stack overflow`. The game's own `__namecall` is
-captured once and kept in `_G.MIDNIGHT_SPY_ORIGINAL`; a reload reuses it rather
-than registering it again, and Destroy Hub turns the hook off through
-`_G.MIDNIGHT_SPY_OFF` instead of installing a new one, so hooks cannot stack.
-If the executor returns no original at all, the hook passes the call through
-the method itself (`self[method]`) instead of failing. **Only one copy of the
+logs every FireServer/InvokeServer call with its arguments and passes every
+call through untouched. Remote Spy is on from load: each call is printed to
+the Roblox output (F9) in real time as `[Midnight Spy] <remote full name>
+<method>(args)` and also shown in the list card on the Dev tab (last 80 calls,
+Copy Last Call, Clear Log). The print and the log line are built by a separate
+0.05 s loop outside the hook, because calling anything inside `__namecall` (a
+`GetFullName` on the remote or on an argument) is another namecall and
+re-enters the hook - that recursion is what produced a console full of `C stack
+overflow`. The hook itself only queues the call (capped at 1000 entries);
+each call shows up to 10 arguments, with strings up to 120 characters. The
+game's own `__namecall` is captured once and kept in
+`_G.MIDNIGHT_SPY_ORIGINAL`; a reload reuses it rather than registering it
+again, and Destroy Hub turns the hook off through `_G.MIDNIGHT_SPY_OFF`
+instead of installing a new one, so hooks cannot stack. If the executor
+returns no original at all, the hook passes the call through the method itself
+(`self[method]`) instead of failing. If the executor has no namecall hook, the
+Remote Spy switch turns itself back off at load. **Only one copy of the
 hub runs at a time**: a second load refuses, notifies the running window and
 returns without creating a GUI, loops or a hook. Nothing is written to the game
 from this tab; decompiled text is displayed, never run or edited.
@@ -153,7 +159,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 That is the only line. There is no key system, no second loader and no extra
-file. If an executor has cached an older copy, add `?v=1.16.0` to the URL or use
+file. If an executor has cached an older copy, add `?v=1.16.1` to the URL or use
 the jsDelivr mirror:
 
 ```lua
@@ -593,9 +599,10 @@ button.
   seconds and the loop moves to the next nearest chest; a target older than
   14 seconds is dropped the same way. A `ProximityPrompt` call is kept for old
   layouts.
-- Remote Spy is off by default and is the only part that installs a hook, and
-  only while the Dev tab toggle is on. The rest of the hub uses the game's own
-  quest table and the same remote calls its scripts use, so it needs no hook.
+- Remote Spy is on by default and is the only part that installs a hook. Turn
+  its switch off on the Dev tab to stop the prints and the list. The rest of the
+  hub uses the game's own quest table and the same remote calls its scripts use,
+  so it needs no hook.
 - Unpacking the protected build costs about 0.25 s once, at load time, and nothing
   afterwards (measured in plain Lua 5.4 with native integer bit ops).
 - `_G.MIDNIGHT_HUB_STATS()` returns kills, elapsed seconds, whether a flight is
