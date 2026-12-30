@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.16.1**.
+Free, keyless Blox Fruits hub. Version **v1.17.0**.
 
 ## Dev tab
 
@@ -88,7 +88,11 @@ Level did not work, and each cause is fixed:
 ## Fly
 
 Fly (W A S D) flies with one connection, Space up, LeftCtrl down. Speed is
-clamped to **400** everywhere; the default is 150.
+clamped to **400** everywhere; the default is 150. On a phone or a gamepad the
+thumbstick steers too: with no key held, Fly reads the game's own move vector
+(the PlayerModule control that still runs while `PlatformStand` is on, with
+`Humanoid.MoveDirection` as the fallback), and a half-pushed stick flies at
+half speed.
 
 Fly does not stop itself. A death, a respawn, a fruit flight power, a hub
 teleport or a stop button cannot switch it off: the connection stays on, waits
@@ -108,6 +112,10 @@ skin.
   and zooms like a slow camera move; a dark gradient wash keeps text readable
 - the same photo fills the header badge and the floating reopen button edge to
   edge, now larger with a soft glow behind the badge and a turning gradient ring
+- the floating reopen (toggle) button starts in the top right corner, 16 px from
+  the right edge and 56 px from the top - clear of the player list on PC and of
+  the Roblox menu button on a phone. Drag it anywhere with the mouse or a
+  finger; a drag never opens the hub, only a clean tap does
 - two soft colour orbs (violet and cyan) drift behind the content
 - the glow frame behind the window breathes, and its gradient, the window
   border gradient, the top strip, the logo ring and the reopen ring all turn
@@ -159,7 +167,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 That is the only line. There is no key system, no second loader and no extra
-file. If an executor has cached an older copy, add `?v=1.16.1` to the URL or use
+file. If an executor has cached an older copy, add `?v=1.17.0` to the URL or use
 the jsDelivr mirror:
 
 ```lua
@@ -186,7 +194,7 @@ waypoint, coordinates, player, `_G.MIDNIGHT_HUB_TELEPORT` - flies:
 
 - the character is moved only by `AssemblyLinearVelocity`; the hub never writes
   `CFrame` and never uses `PivotTo` while travelling
-- speed **ramps in** (320 studs/s of acceleration) and **brakes** on approach
+- speed **ramps in** (480 studs/s of acceleration) and **brakes** on approach
   (velocity drops to `distance x 1.5`), so the server sees a body accelerating
   and slowing like a player instead of one that jumps to cruise speed on the
   first frame and then has to be corrected
@@ -205,6 +213,16 @@ waypoint, coordinates, player, `_G.MIDNIGHT_HUB_TELEPORT` - flies:
   flight that stops making progress for 1.2 s frees itself (stand up, unanchor,
   re-apply velocity with a small lift) up to four times, then reports `stuck` in
   `_G.MIDNIGHT_HUB_STATS()`
+- long trips (over 1500 studs) first climb straight up to a cruise height of at
+  least 450 (about 3 s at full speed), cross open sea there and only drop down
+  near the destination. Live tests, Deep Forest to the North Pole (13,400
+  studs): flown low over the water the body died half way; the high route
+  reached y 442 within 6 s and crossed the sea at that height. Auto Farm Krampus
+  flew North Pole to the Tree Portal at Deep Forest and landed on the portal
+  (9 studs from it) with full health
+- when the body dies or respawns mid-trip, the flight waits for the next
+  character (up to 10 s) and carries on to the same target instead of ending
+  and leaving the character in the sea
 - a flight ignores new targets within 60 studs of the one it is already heading
   for, which is what stopped the farm stutter - unless it has not moved for two
   seconds, in which case the new request takes over
@@ -447,7 +465,10 @@ The **North Pole** event island is in the list for Sea 1 and Sea 2 (next to
 Frozen Village and near Cursed Ship). Its live `North Pole` marker is used
 first; the saved point is the neighbour island, so a missing marker still lands
 beside the event. Sea 3 has it all year as Candy Island, which carries the same
-marker.
+marker. Live Third Sea check: the marker is at `-1133, 45, -14500`, the landing
+point is on the island at about `-1133, 21, -14500`, and Santa Claus, Santa
+Claws, Tree Elf, Greedy Elf, Magic Elf and the Candy Cane Quest Giver load
+around it.
 
 ## Christmas (Update 31)
 
@@ -472,9 +493,9 @@ The tab has:
 
 | Card | What it does |
 | --- | --- |
-| North Pole | `Go To North Pole`, `Go To Santa Claus`, `Go To Tree Elf`, and a label with the North Pole entry of this sea |
-| Gift Boxes and Presents | `Auto Collect Gift Boxes` toggle, `Collect Nearest Gift Box` button, count label |
-| Krampus | `Auto Farm Krampus` toggle and `Teleport To Krampus` button |
+| North Pole | `Go To North Pole`, `Go To Santa Claus`, `Go To Tree Elf`, and a live label (refreshed every 6 s): North Pole entry of this sea, Santa here/far, Tree Elf here/far |
+| Gift Boxes and Presents | `Auto Collect Gift Boxes` toggle, `Collect Nearest Gift Box` button, count label with the nearest distance |
+| Krampus | `Auto Farm Krampus` toggle, `Go To Krampus Portal` and `Teleport To Krampus` buttons, and a live label (refreshed every 6 s): Krampus spawned or not, portal distance |
 | Candy and Elves | `Candy: n  |  Elves: n` label |
 | Update 31 | the update notes above |
 
@@ -485,16 +506,32 @@ How it works and what it cannot do:
   and Sea 2 the button fails with a note when the marker is missing outside the
   event.
 - **Gift boxes and presents** are found by name under Workspace (names like
-  `GiftBox`, `Gift`, `Present`, up to three levels deep). `Auto Collect Gift
-  Boxes` flies to the nearest one and fires its `ProximityPrompt` every 0.5 s.
-  A box that needs hits instead of a prompt is not opened by this feature.
+  `GiftBox`, `Gift`, `Present`, up to three levels deep). Live Third Sea check:
+  the boxes are `ChristmasGiftBox` models in `Workspace.ChristmasGiftBoxes` (49
+  of them, spread over the islands), each with `Core`, `GiftBox` and `GiftShine`
+  children and no `ProximityPrompt`. `Auto Collect Gift Boxes` flies to the
+  nearest box, fires any prompt it has after landing, then drifts the body into
+  the box for 1.5 s so the game's own touch pickup fires. A box still not
+  collected 8 s after it became the target goes on hold for 60 s and the loop
+  moves to the next box. The body is not moved by the drift while Fly holds it.
+  Live test at the North Pole: the count went from 60 to 31 in about one minute;
+  boxes the hub could not open were put on hold and skipped. While auto-collect
+  is on, the list is scanned once a second; the four event scans (Santa, Tree
+  Elf, Krampus, portal) run every 6 s so the client keeps its frame rate.
 - **Santa Claus, Tree Elf and Krampus** are found by name under Workspace too
-  (`SantaClaus`, `TreeElf`, `Krampus`). The Santa and Tree Elf buttons fly to
-  the NPC and fire its prompt once; dialogue choices still have to be clicked
-  by you. `Auto Farm Krampus` works on its own and never changes the Boss tab
-  selection: while it is on, the hub looks for Krampus first, out to 20000
-  studs, because Krampus is on his own island. The portal to him is opened by
-  the Tree Elf after 10 Christmas Stockings and 30 Christmas Ornaments.
+  (`SantaClaus`, `TreeElf`, `Krampus`; spaces are ignored, because the live
+  models are named `Santa Claus` and `Tree Elf`). The Santa and Tree Elf buttons fly to
+  the NPC, fire its prompt if it has one and drift into it; dialogue choices
+  still have to be clicked by you. `Auto Farm Krampus` never changes the Boss
+  tab selection and never farms random mobs: while Krampus is loaded it flies to
+  him and fights, and while he is not loaded it travels to the Tree Portal area
+  (the `TreePortal` model under `Workspace.PortalBack` in Deep Forest, Third
+  Sea, or the Deep Forest island point when the portal is not loaded yet) and
+  waits there, retrying every 10 s. `Go To Krampus Portal` makes the same trip
+  by hand, and `Teleport To Krampus` also works on his model when it has no
+  `HumanoidRootPart`. The portal is opened by the Tree Elf after 10 Christmas
+  Stockings and 30 Christmas Ornaments. Live Third Sea check: the Tree Portal
+  sits at Deep Forest `-12609, 344, -7456`.
 - **Candy** is read from any value in `LocalPlayer.Data` with `candy` in its
   name, or the `Candy` player attribute. If the game keeps it somewhere else
   the label says `Candy: not shown in player data`.
@@ -502,9 +539,10 @@ How it works and what it cannot do:
 - `_G.MIDNIGHT_HUB_CHRISTMAS()` returns what the tab sees right now: gifts,
   candy, santa, treeElf, krampus, northPole and northPolePosition.
 
-This tab is checked in the mock harness only (North Pole landing from the
-marker, Santa prompt, gift box collection, Krampus target with the Boss tab
-selection kept, labels). The
+This tab is checked in the mock harness (North Pole landing from the marker,
+Santa prompt, gift box collection, Krampus target with the Boss tab selection
+kept, labels) and in the live Third Sea game (North Pole landing, loaded NPCs,
+gift box layout, Tree Portal position). The
 event object names are read from the live game at run time, so check the labels
 in game: if a count stays 0 while you stand next to the object, the live name is
 not in the list yet.
@@ -576,6 +614,10 @@ button.
   the cards in one after another
 - opening scales the window up with a bounce and fades it in; hiding shrinks it
   and pops the reopen button in
+- the reopen button sits at the top right (16 px from the right edge, 56 px from
+  the top) and can be dragged anywhere with the mouse or a finger; it is clamped
+  inside the screen, keeps its place across hide/show, and re-clamps after a
+  rotation or a resize
 - notifications slide in from the right as coloured cards with a tinted border
   gradient, a round icon badge, an "x" close button and a progress line
 - status bar with sea, mobs in range, quest count, FPS and ping

@@ -1,6 +1,56 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.17.0 - 2026-12-30
+--------------------
+Movable top-right reopen button, Fly on mobile and safe long flights, and the
+Christmas and Krampus autopilot.
+
+- The floating reopen (toggle) button now starts in the top right corner, 16 px
+  from the right edge and 56 px below the top: clear of the player list on PC
+  and of the Roblox menu button on a phone. Drag it with the mouse or a finger
+  to any place on the screen; it stays fully inside the screen, keeps its place
+  when the hub is hidden and shown again, and re-clamps after a rotation or a
+  resize. A drag never opens the hub; only a clean tap does.
+- Fly works on mobile and gamepad: with no key held, Fly reads the game's own
+  move vector (Humanoid.MoveDirection as the fallback), so the thumbstick
+  steers the flight. A half-pushed stick flies at half speed.
+- Long flights (over 1500 studs) climb straight up to a cruise height of at
+  least 450 (about 3 s), cross open sea there and descend only near the
+  destination. Live test: a 13,400 stud flight from Deep Forest to the North
+  Pole died in the sea half way before; the high route reached y 442 within
+  6 s and crossed the sea at that height.
+- A flight now waits for the next character when the body dies or respawns
+  mid-trip (up to 10 s) and carries on to the same target, instead of ending
+  and leaving the character in the sea. Flight acceleration is 480 (was 320).
+- Christmas tab:
+  - gift boxes are collected by touching them. Live check: Third Sea boxes are
+    49 ChristmasGiftBox models under Workspace.ChristmasGiftBoxes with no
+    ProximityPrompt. Collect now fires any prompt after landing and drifts the
+    body into the box for 1.5 s; a box still not collected after 8 s goes on
+    hold for 60 s so the loop moves to the next one.
+  - Auto Farm Krampus no longer farms random mobs while Krampus is missing. It
+    flies to the Tree Portal at Deep Forest (or the Deep Forest island point
+    when the portal is not loaded yet) and waits there, then fights Krampus
+    when he is loaded. Teleport To Krampus now works on models without a
+    HumanoidRootPart.
+  - new Go To Krampus Portal button, and live status lines: North Pole (sea and
+    island name, Santa here/far, Tree Elf here/far) and Krampus (spawned or not,
+    portal distance). The four object scans for these lines run every 6 s, not
+    every 1.5 s, and the gift list is scanned once a second while auto-collect
+    is on, so the client keeps its frame rate.
+  - live names: the North Pole NPCs are `Santa Claus` and `Tree Elf` (with a
+    space), so the old exact match never found them and the buttons said "not
+    loaded". Event name matching now ignores spaces; Santa Claus and Tree Elf
+    are found and the status label says "here" when they are loaded.
+  - live test (Third Sea, Fahim99880): gift auto-collect took the count from 60
+    to 31 in about one minute and put unopenable boxes on hold; Auto Farm
+    Krampus flew from the North Pole to the Tree Portal at Deep Forest and
+    landed 9 studs from it with full health.
+  - Go To North Pole lands at the marker point on the island. Live check
+    (Third Sea): -1133, 21, -14500.
+- No change to the loader line. Remote Spy prints and the v1.16 look stay.
+
 v1.16.1 - 2026-12-30
 --------------------
 Remote Spy prints to the Roblox output in real time and starts on with the hub.
