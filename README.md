@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.15.3**.
+Free, keyless Blox Fruits hub. Version **v1.16.0**.
 
 ## Dev tab
 
@@ -94,25 +94,34 @@ turning the switch off (or Destroy Hub) stops it.
 
 ## Look
 
-Near-black navy glass with violet-to-cyan accents, styled after the Midnight X
-Hub reference pack: a soft violet-to-cyan glow frame sits behind the window and
-follows it while you drag it, and a brighter 2 px gradient hairline borders the
-window. The header carries the logo tile, the three-colour "Midnight X Hub"
-wordmark and one rounded dark pill holding the minimise and close buttons on the
-right. The Midnight photo fills the header badge and the floating reopen toggle
-button edge to edge (clipped to the rounded tile and the circle), with the
-violet-to-cyan ring on top. The same photo is the faint backdrop behind the
-window content.
+Midnight X got a full visual pass in v1.16.0: a deeper near-black navy shell
+with violet, cyan and pink accents, and a living background instead of a static
+skin.
 
-The sidebar gives each tab a small icon tile; the active row is filled with a
-violet-to-indigo gradient. Cards have a violet-tinted dark gradient, a hairline
-border and a small gradient tick before the bold title. Accent buttons are
-filled violet-to-cyan gradients with a chevron; plain buttons, sliders and
-dropdowns use the darker card fill with a hairline border. Toggles use the
-violet-to-indigo track with a white knob when on and a grey knob when off.
-Notifications are coloured cards with a tinted border gradient, a filled round
-icon badge (+ success, ! error, i info, ^ warning) and an "x" close button; they
-slide in and fade after 4 seconds.
+- the Midnight photo fills the whole window behind the content and slowly pans
+  and zooms like a slow camera move; a dark gradient wash keeps text readable
+- the same photo fills the header badge and the floating reopen button edge to
+  edge, now larger with a soft glow behind the badge and a turning gradient ring
+- two soft colour orbs (violet and cyan) drift behind the content
+- the glow frame behind the window breathes, and its gradient, the window
+  border gradient, the top strip, the logo ring and the reopen ring all turn
+  slowly
+- the sidebar sits on dark glass with a gradient edge line; the active row gets
+  a violet-to-indigo fill, a growing marker on the left and a tile that pops
+- cards have a glass sheen on the top edge, a gradient tick and rule, and they
+  pop in one after another when a page opens
+- accent buttons carry a light sweep on hover and click; plain buttons, grid
+  buttons and selects lift on hover and press in with a bounce
+- toggles are square check boxes on the right: a dark rounded square with a
+  gradient border; when on it fills violet-to-pink, a white tick pops in and
+  the box bounces on every click
+- sliders have a rounded square thumb that grows and glows while dragged, and
+  the value label bounces when the number changes
+- notifications are coloured cards with a left edge bar, a round icon badge,
+  a close button and a progress line that drains over the 4 seconds before the
+  card slides away
+- the status bar has a pulsing live dot; the level and beli pills bounce when
+  their value changes
 
 `MidnightHub.lua` in this repo is a **protected build**: an encrypted payload
 that decrypts itself inside the executor. The readable source is not published
@@ -144,7 +153,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 That is the only line. There is no key system, no second loader and no extra
-file. If an executor has cached an older copy, add `?v=1.15.3` to the URL or use
+file. If an executor has cached an older copy, add `?v=1.16.0` to the URL or use
 the jsDelivr mirror:
 
 ```lua
@@ -497,12 +506,13 @@ not in the list yet.
 ## Other tabs
 
 - **Combat**: Kill Aura, Silent M1 (No Swing Animation), aura range, attack delay,
-  attack mode, weapon picker, Equip Best Tool, auto Buso, auto Ken, Buy Buso, Buy
+  attack mode, weapon picker (the list refreshes when clicked), Equip Best Tool,
+  auto Buso, auto Ken, Buy Buso, Buy
   Ken, Buy Soru, auto stats
 - **Fruit**: fruit roll, teleport to fruit, a live "Found" label that scans on
   its own, Buy From Cousin, Check Fruit Stock
-- **Boss**: bosses built from what is loaded (shown when the tab is built), auto
-  boss farm, Teleport To Boss
+- **Boss**: bosses loaded near you (the list refreshes each time the dropdown is
+  clicked), auto boss farm, Teleport To Boss
 - **Christmas** (Update 31): North Pole, Santa Claus, Tree Elf, gift boxes and
   presents, Krampus, candy and Elves, and the update notes. See above for how it
   works
@@ -533,30 +543,35 @@ after a respawn), which is what stops the "slider says 300, character moves at
 
 ## Interface
 
-Two-column dark window, purple to cyan, with the Midnight photo behind the
-content (darkened so text stays readable) and the same photo filling the header
-badge and the floating reopen toggle button.
+Two-column dark window, purple to cyan and pink, with the Midnight photo behind
+the content and the same photo in the header badge and the floating reopen
+button.
 
 - responsive: the window is 660x486 on a desktop and 600x470 on a small screen,
   and a fit-to-viewport scale keeps it fully on screen down to a 0.5x phone
   viewport, so nothing is ever cut off. On compact screens rows, buttons and tabs
   grow from 29-30 px to 32-34 px so they can be tapped
-- header with logo, three-colour wordmark, sea pill, level pill, beli pill and
-  one rounded pill holding the minimise "-" and close "X" buttons
+- header with logo badge, three-colour wordmark, sea pill, level pill, beli pill
+  and one rounded pill holding the minimise "-" and close "X" buttons
 - twelve tabs in the sidebar, each with an icon tile; the active row is a filled
-  violet-to-indigo gradient row. All twelve rows fit on a desktop; on a compact
-  screen the sidebar scrolls with a thin accent scrollbar, so the last tab is
-  never cut off
-- a violet-to-cyan glow frame behind the window that follows it while dragging
+  violet-to-indigo gradient row with a left marker. All twelve rows fit on a
+  desktop; on a compact screen the sidebar scrolls with a thin accent scrollbar,
+  so the last tab is never cut off
+- a glowing frame behind the window that follows it while dragging
 - cards with a gradient tick before the bold title, section headings, gradient
-  sliders, cycling selects
-- animated toggles that stay in sync when a feature stops itself, press
-  feedback on every button, hover glow
-- the top accent bar's gradient rotates the whole time
-- switching tabs slides the page in from the right
-- opening and hiding the window scales and fades it
+  sliders, square toggles, live dropdowns
+- animated toggles that stay in sync when a feature stops itself (square check
+  boxes with a popping tick), press feedback and a light sweep on every button,
+  hover glow, a thumb that grows while a slider is dragged
+- the top accent bar's gradient rotates the whole time; the window border, the
+  glow, the logo ring, the reopen ring, the two colour orbs, the photo pan and
+  the live dot move in one light animation loop
+- switching tabs slides the page in from the right, scales it slightly and pops
+  the cards in one after another
+- opening scales the window up with a bounce and fades it in; hiding shrinks it
+  and pops the reopen button in
 - notifications slide in from the right as coloured cards with a tinted border
-  gradient, a round icon badge and an "x" close button
+  gradient, a round icon badge, an "x" close button and a progress line
 - status bar with sea, mobs in range, quest count, FPS and ping
 
 ## Notes
@@ -566,12 +581,18 @@ badge and the floating reopen toggle button.
 - Mobs must be streamed in before they can be hit. `Bring Mobs` and the island
   fallback both exist for that reason.
 - Chest farming touches the chest part. Current Blox Fruits chests are Parts
-  (`Chest1`, `Chest2`, `Chest3`) in an island's `Details` folder or parked in
-  `ReplicatedStorage.Unloaded.Chests` while the island is unloaded. Auto Collect
-  Chests reads those parts and the display models in `Workspace.ChestModels`,
-  flies to the nearest active chest, then drifts the body into it so the
-  game's touch pickup fires. A chest counts only when `CanTouch` is true and
-  `IsDisabled` is not true. A `ProximityPrompt` call is kept for old layouts.
+  (`Chest1`, `Chest2`, `Chest3`) under a loaded island: in its `Details` folder,
+  directly in an `IslandChunks` chunk, or in a `Chests` folder inside a chunk
+  (Tiki Outpost and Waterfall use that layout). Auto Collect Chests lists those
+  parts and the display models in `Workspace.ChestModels`, counts each loaded
+  chest once (a display model on a real part is the same chest), flies to the
+  nearest active chest, then drifts the body into it so the game's touch pickup
+  fires. A part counts only when `CanTouch` is true and `IsDisabled` is not
+  true. Parked parts in `ReplicatedStorage.Unloaded.Chests` are not listed.
+  A chest that is not collected 3 seconds after arrival is skipped for 20
+  seconds and the loop moves to the next nearest chest; a target older than
+  14 seconds is dropped the same way. A `ProximityPrompt` call is kept for old
+  layouts.
 - Remote Spy is off by default and is the only part that installs a hook, and
   only while the Dev tab toggle is on. The rest of the hub uses the game's own
   quest table and the same remote calls its scripts use, so it needs no hook.

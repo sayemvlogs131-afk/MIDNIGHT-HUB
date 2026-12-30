@@ -1,6 +1,47 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.16.0 - 2026-12-30
+--------------------
+Chest timeout, chest count fix and a full GUI renewal.
+
+- Auto Collect Chests keeps a short timeout. A chest that is still not collected
+  3 seconds after the character reaches it is put on hold for 20 seconds and
+  the loop moves to the next nearest chest; a target that takes more than
+  14 seconds overall is dropped the same way. When every nearby chest is on
+  hold, the holds clear and the loop tries again.
+- findChests now reads every real chest Part under the loaded islands: the
+  island Details folder and the IslandChunks chunks, where chests sit either
+  directly in the chunk or in a folder named Chests (Tiki Outpost and Waterfall
+  use that layout). Parked parts in ReplicatedStorage.Unloaded are far away and
+  cannot be touched, so they are no longer listed.
+- The "Chests found" label counts each loaded chest once. A display model in
+  Workspace.ChestModels that sits on a real chest Part (within 4 studs) is the
+  same chest and is skipped, so the label no longer shows the part and its
+  display model as two chests.
+- GUI renewal: new deep navy look with violet, cyan and pink accents, a larger
+  glowing photo badge, the photo panning slowly behind the window, two drifting
+  colour orbs, a glass sidebar, a breathing glow frame and turning gradient
+  borders, rings and top strip.
+- Square toggle buttons: each toggle is now a square check box with a gradient
+  border, a violet-to-pink fill, a popping white tick and a bounce on click.
+- More animations: pages slide, scale and pop their cards in one after another;
+  accent buttons sweep a light across on hover and click; selects and grid
+  buttons lift and press in; slider thumbs grow and glow while dragged and the
+  value bounces; level and beli pills bounce on change; notifications have a
+  draining progress line; the status bar has a pulsing live dot.
+- GUI fixes found in the live test:
+  - the Boss, Weapon and Quest Line dropdowns were built once at load, so a
+    boss or tool that loaded later never showed up. Every dropdown that can
+    change now refreshes its list on each click.
+  - Reset Session Counter was overwritten by the kill loop on the next tick.
+    The loop now follows State.SessionKills, so the reset sticks and the
+    Session label goes back to 0 kills.
+  - Reset Speeds reset the values but left the sliders showing the old numbers.
+    The sliders are now set back to 16, 50 and 150 as well.
+- No change to the loader line. Fly, Silent M1, farm and the Christmas tab
+  keep their behaviour.
+
 v1.15.3 - 2026-12-26
 --------------------
 Auto Collect Chests works with the current chest system.
