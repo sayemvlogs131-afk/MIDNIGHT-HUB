@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.17.0**.
+Free, keyless Blox Fruits hub. Version **v1.17.1**.
 
 ## Dev tab
 
@@ -38,7 +38,11 @@ again, and Destroy Hub turns the hook off through `_G.MIDNIGHT_SPY_OFF`
 instead of installing a new one, so hooks cannot stack. If the executor
 returns no original at all, the hook passes the call through the method itself
 (`self[method]`) instead of failing. If the executor has no namecall hook, the
-Remote Spy switch turns itself back off at load. **Only one copy of the
+Remote Spy switch turns itself back off at load. A second switch on the same
+card, **Print Spy To Output** (on by default, `State.SpyPrint`), stops the
+Roblox output prints only: turn it off when the game lags, because printing
+every remote call is the most expensive part of the spy. Remote Spy stays on
+and the list card keeps logging. **Only one copy of the
 hub runs at a time**: a second load refuses, notifies the running window and
 returns without creating a GUI, loops or a hook. Nothing is written to the game
 from this tab; decompiled text is displayed, never run or edited.
@@ -167,7 +171,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 That is the only line. There is no key system, no second loader and no extra
-file. If an executor has cached an older copy, add `?v=1.17.0` to the URL or use
+file. If an executor has cached an older copy, add `?v=1.17.1` to the URL or use
 the jsDelivr mirror:
 
 ```lua
@@ -515,9 +519,19 @@ How it works and what it cannot do:
   collected 8 s after it became the target goes on hold for 60 s and the loop
   moves to the next box. The body is not moved by the drift while Fly holds it.
   Live test at the North Pole: the count went from 60 to 31 in about one minute;
-  boxes the hub could not open were put on hold and skipped. While auto-collect
-  is on, the list is scanned once a second; the four event scans (Santa, Tree
-  Elf, Krampus, portal) run every 6 s so the client keeps its frame rate.
+  boxes the hub could not open were put on hold and skipped.
+- **One shared scan** (`State.scanEvents`) finds everything the tab needs in a
+  single walk of Workspace: the nearest gift box and the gift count, Santa
+  Claus, Tree Elf, Krampus (mob or model), the Tree Portal and the living elf
+  count. It is **skipped while the Christmas tab is closed** and no Christmas
+  feature that needs it is on (auto-collect, Krampus farm travel), so a closed
+  tab costs nothing. Opening the tab refreshes all labels at once; on the open
+  tab the loop scans once every 1.5 s, with the 6 s status scan folded into the
+  same walk. Auto-collect scans once a second while it is on. `State.EventScans`
+  counts the walks, and `State.EventScan` holds the latest result. Live test
+  (Third Sea): Farm tab with nothing on, 0 scans in 18.7 s; open Christmas tab,
+  scans every ~1.56 s from one caller; auto-collect on with the tab closed,
+  1 scan a second and gift boxes still collected.
 - **Santa Claus, Tree Elf and Krampus** are found by name under Workspace too
   (`SantaClaus`, `TreeElf`, `Krampus`; spaces are ignored, because the live
   models are named `Santa Claus` and `Tree Elf`). The Santa and Tree Elf buttons fly to
@@ -642,7 +656,9 @@ button.
   14 seconds is dropped the same way. A `ProximityPrompt` call is kept for old
   layouts.
 - Remote Spy is on by default and is the only part that installs a hook. Turn
-  its switch off on the Dev tab to stop the prints and the list. The rest of the
+  its switch off on the Dev tab to stop the prints and the list, or turn only
+  **Print Spy To Output** off to stop the output prints when the game lags (the
+  list keeps logging). The rest of the
   hub uses the game's own quest table and the same remote calls its scripts use,
   so it needs no hook.
 - Unpacking the protected build costs about 0.25 s once, at load time, and nothing

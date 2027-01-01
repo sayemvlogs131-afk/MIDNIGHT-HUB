@@ -1,6 +1,45 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.17.1 - 2026-12-30
+--------------------
+One shared Christmas scan that is skipped while the Christmas tab is closed,
+and a separate switch for the Remote Spy output prints.
+
+- Christmas tab: one walk of Workspace (State.scanEvents) now finds every event
+  object at once: nearest gift box and gift count, Santa Claus, Tree Elf,
+  Krampus (mob or model), the Tree Portal and the living elf count. Before,
+  the loop walked Workspace five times (gift list 1/s, elf count 1.5/s, Santa,
+  Tree Elf, Krampus and portal every 6 s).
+- The scan is skipped while the Christmas tab is closed and no Christmas
+  feature that needs it is on (auto-collect, Krampus farm travel). Opening the
+  tab refreshes the labels at once; on the open tab the loop scans once every
+  1.5 s and the 6 s status is folded into the same scan.
+- Auto Farm Krampus travel reuses the last shared scan (State.EventScan, up to
+  2.5 s old) instead of walking Workspace again.
+- Remote Spy: new Print Spy To Output switch on the Dev tab (on by default,
+  State.SpyPrint). Off: no [Midnight Spy] lines in the Roblox output; Remote
+  Spy stays on and the list card keeps logging (last 80 calls, Copy Last Call,
+  Clear Log). It is separate from the Remote Spy switch.
+- State.EventScans counts the shared walks. The Christmas loop reads
+  State.ActiveTab (set by the tab buttons) and State.WindowOpen (set when the
+  hub window is shown or hidden).
+- Live test (Third Sea, Fahim99880): Farm tab, no Christmas feature on: 0 scans
+  in 18.7 s (State.EventScans stayed at 50). Opening the Christmas tab filled
+  every label from the first scan (Santa: here, Tree Elf: here, Krampus: not
+  spawned | portal: 13466 studs, Gift boxes found: 96 | nearest 183 studs); on
+  the open tab scans ran every ~1.56 s from one caller. Back on the Farm tab:
+  0 scans in 18.7 s.
+- Live test: Auto Collect Gift Boxes on while the Christmas tab was closed:
+  scans resumed at 1/s (50 -> 69 in 19.2 s), the body flew from
+  -1135,23,-14498 to -1035,10,-14388 onto a ChristmasGiftBox; switch off:
+  0 scans in 15.7 s.
+- Live test: Print Spy To Output off: 0 new [Midnight Spy] lines in about
+  1.5 min while Remote Spy and the hook stayed on; on: 18 new lines at once.
+- Mock harness: 113 buttons, 0 runtime errors; Christmas tab open: labels come
+  from the shared scan; closed tab: 0 scans in 30 frames; opened tab: 1 scan.
+- No change to the loader line, Fly, Silent M1 and the reopen button.
+
 v1.17.0 - 2026-12-30
 --------------------
 Movable top-right reopen button, Fly on mobile and safe long flights, and the
