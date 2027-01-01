@@ -1,6 +1,61 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.18.0 - 2027-01-01
+--------------------
+Saved settings, a watchdog for the background loops, and scan gating for the
+fruit, ESP, raid chip and quest loops.
+
+- Saved settings: the hub keeps your preferences in a small text file on the
+  device (MidnightHub_settings.txt) when the executor has writefile / readfile /
+  isfile. Saved fields (23): Notifications, Silent M1, Auto Accept Quest, Auto
+  Attack, Player ESP, Mob ESP, Chest ESP, Fruit ESP, Anti AFK, Print Spy To
+  Output, Walk Speed, Jump Power, Fly Speed, Aura Range, Attack Delay, Search
+  Range, Bring Range, Attack Mode, Weapon, Stat Mode, Quest Line, Raid Chip and
+  the Menu Key (by name, e.g. MenuKey=F). Values are checked and clamped on
+  load; a bad or unsupported line is ignored and the rest still loads.
+- Switches that move the body, attack or spend something (Auto Farm, Fly, Auto
+  Collect Chests, Auto Stats, Auto Buso, Auto Ken, Bring Mobs, Auto Farm Boss,
+  Auto Buy Raid Chip, the Christmas features) are not saved: they always start
+  off, so a saved file cannot start a feature you did not ask for.
+- The file is written every 6 s when a saved value differs from the last save,
+  and once more on Destroy Hub. The Settings tab has a new Saved Settings card
+  with the file status and a Save Settings Now button. Sliders, toggles,
+  dropdowns and the menu key start with the saved value.
+- Loop watchdog: every background loop now runs through State.loop (farm, haki,
+  stats, chests, christmas, fruit, quests, raidchip, esp, accent, bring, noclip,
+  speed, session, hud, spy-drain, settings, watchdog). Each pass runs in pcall:
+  an error is kept in State.LoopErrors and the loop starts again one second
+  later, so one error cannot stop a loop for the rest of the session. A warning
+  prints on the first error and then every 20th error.
+- Every loop calls State.loopTick once per pass. The watchdog loop records any
+  loop whose heartbeat stops moving in State.LoopStalls and prints a warning.
+  New debug handle _G.MIDNIGHT_HUB_LOOPS() returns ticks, errors, restarts,
+  stalled flag and gap for every loop; Destroy Hub nils it.
+- Scan gating: the fruit loop walks Workspace only while the Fruit tab is open
+  on screen or Fruit Roll is on. The ESP loop does no scan and no highlight work
+  while all four ESP switches are off (with any switch on it keeps running even
+  with the window hidden, because highlights are in the game world). The raid
+  chip loop walks the backpack and character only while Auto Buy Raid Chip is
+  on, the sea has raids and the body is alive, with a 6 s gap between scans. The
+  quest table refresh (30 s) is skipped while the window is hidden and no farm
+  feature is armed (State.questRefreshNeeded).
+- Counters and state for tests and diagnosis: State.FruitScans, State.EspScans,
+  State.RaidScans, State.RaidLastScan, State.QuestScans, State.Loops,
+  State.LoopErrors, State.LoopStalls, State.SettingsStatus.
+- Mock: 114 buttons, 113 clicks, 0 runtime errors. Watchdog probe: a loop that
+  errors every pass recorded 4 errors and kept ticking (4 -> 8 ticks). Scan
+  gating: fruit tab closed 0 scans, open +20, sniper off +0; ESP all off 0
+  scans, Mob ESP on +20; raid chip off 0 scans, on +1; quest refresh false when
+  hidden, true when open or farming. Settings: saved all 23 values and the
+  second copy loaded all 23 through the normal startup path (Walk Speed 222,
+  Fly Speed 321, Attack Mode Sword, Menu Key F, ...). Destroy still nils every
+  global handle including _G.MIDNIGHT_HUB_LOOPS.
+- Not checked live: this version was not run in the Roblox client. The saved
+  file was tested only in the mock harness, not with a real executor.
+- No change to the loader line, Fly, Silent M1, the reopen button or the
+  Christmas scan.
+
 v1.17.2 - 2027-01-01
 --------------------
 Bug fixes, less idle work on a weak phone, and colour-coded tabs.

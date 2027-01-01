@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.17.2**.
+Free, keyless Blox Fruits hub. Version **v1.18.0**.
 
 ## Dev tab
 
@@ -171,12 +171,38 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 That is the only line. There is no key system, no second loader and no extra
-file. If an executor has cached an older copy, add `?v=1.17.2` to the URL or use
+file. If an executor has cached an older copy, add `?v=1.18.0` to the URL or use
 the jsDelivr mirror:
 
 ```lua
 loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/sayemvlogs131-afk/MIDNIGHT-HUB@main/MidnightHub.lua"))()
 ```
+
+## Saved settings
+
+The hub keeps your preferences in a small text file on the device, named
+`MidnightHub_settings.txt`, when the executor has `writefile`, `readfile` and
+`isfile`. The file is plain text, one `key=value` per line:
+
+- saved (23 values): Notifications, Silent M1, Auto Accept Quest, Auto Attack,
+  Player ESP, Mob ESP, Chest ESP, Fruit ESP, Anti AFK, Print Spy To Output, Walk
+  Speed, Jump Power, Fly Speed, Aura Range, Attack Delay, Search Range, Bring
+  Range, Attack Mode, Weapon, Stat Mode, Quest Line, Raid Chip and the Menu Key
+  (by name, e.g. `MenuKey=F`)
+- not saved: switches that move the body, attack or spend something (Auto Farm,
+  Fly, Auto Collect Chests, Auto Stats, Auto Buso, Auto Ken, Bring Mobs, Auto
+  Farm Boss, Auto Buy Raid Chip, the Christmas features). They always start off,
+  so a saved file cannot start a feature you did not ask for
+- on load every value is checked and clamped to its slider range; a line with a
+  wrong type, an unknown text value or a bad key name is ignored, and the rest
+  still loads
+- the file is written every 6 s when a saved value differs from the last save,
+  and once more on Destroy Hub. The Settings tab has a Saved Settings card with
+  the file status and a **Save Settings Now** button
+- a reload (or the second load after Destroy Hub) shows the saved values in the
+  sliders, toggles and dropdowns
+- if the executor has no file functions the card says so and the hub runs with
+  the defaults; nothing else changes
 
 ## Seas
 
@@ -597,7 +623,7 @@ A one-second sync loop pushes the slider values onto the humanoid (including
 after a respawn), which is what stops the "slider says 300, character moves at
 16" drift. `Reset Speeds` puts all three back to the defaults.
 - **Misc**: anti AFK, FPS boost, reset, destroy, session info
-- **Settings**: menu key, notifications, hide window
+- **Settings**: menu key, notifications, hide window, saved settings card (file status and Save Settings Now)
 
 ## Interface
 
@@ -670,6 +696,23 @@ button.
   before farming was armed are never counted later.
 - The HUD (level, beli, mob count, session line) stops reading game data while
   the window is hidden and refreshes on the next second after it is shown.
+- Loop watchdog: all background loops (farm, haki, stats, chests, Christmas,
+  fruit, quests, raid chip, ESP, animation, bring, noclip, speed sync, session,
+  HUD, spy drain, settings, watchdog) run inside a protected wrapper. An error in
+  one pass is kept in `State.LoopErrors`, prints one warning, and the loop
+  starts again one second later, so a single error cannot stop a loop for the
+  rest of the session. A small watchdog loop checks every loop heartbeat and
+  records a loop that stops ticking in `State.LoopStalls` with a warning.
+  `_G.MIDNIGHT_HUB_LOOPS()` shows ticks, errors, restarts and stall state for
+  every loop.
+- Scan gating: the fruit scan walks Workspace only while the Fruit tab is open
+  on screen or Fruit Roll is on. The ESP loop does no scan and no highlight work
+  while every ESP switch is off; while any switch is on it keeps running with
+  the window hidden too, because the highlights are drawn in the game world.
+  The raid chip scan walks the backpack and character only while Auto Buy Raid
+  Chip is on, the sea has raids and the body is alive (one scan every 6 s). The
+  quest table refresh (30 s) is skipped while the window is hidden and no farm
+  feature is armed.
 - Remote Spy is on by default and is the only part that installs a hook. Turn
   its switch off on the Dev tab to stop the prints and the list, or turn only
   **Print Spy To Output** off to stop the output prints when the game lags (the
@@ -682,9 +725,10 @@ button.
   running, how many flights started, frames in the last flight, the distance it
   ended at and any flight error - next to `_G.MIDNIGHT_HUB_STATE`,
   `_G.MIDNIGHT_HUB_DESTROY`, `_G.MIDNIGHT_HUB_TELEPORT(x, y, z)`,
-  `_G.MIDNIGHT_HUB_RESOLVE(islandLabel)`, `_G.MIDNIGHT_HUB_CHRISTMAS()` and
-  `_G.MIDNIGHT_HUB_SWING()`, which swings once with the current Attack Mode and
-  returns the last-click table.
+  `_G.MIDNIGHT_HUB_RESOLVE(islandLabel)`, `_G.MIDNIGHT_HUB_CHRISTMAS()`,
+  `_G.MIDNIGHT_HUB_LOOPS()` (ticks, errors, restarts and stall state of every
+  background loop) and `_G.MIDNIGHT_HUB_SWING()`, which swings once with the
+  current Attack Mode and returns the last-click table.
 
 ## Disclaimer
 
