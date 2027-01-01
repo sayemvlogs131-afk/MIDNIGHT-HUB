@@ -1,6 +1,46 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.17.2 - 2027-01-01
+--------------------
+Bug fixes, less idle work on a weak phone, and colour-coded tabs.
+
+- Tabs: each tab has its own colour pair (Farm green, Combat red, Fruit violet,
+  Boss amber, Christmas ice blue, Raid indigo, Islands teal, Visuals pink,
+  Teleport blue, Misc slate, Settings silver, Dev yellow). The sidebar icon
+  tile, the filled active row and the rule under the page title use the colours
+  of the open tab (State.tabColors).
+- ESP fix: turning one ESP switch off now clears only its own highlights.
+  Before, turning Player ESP off while Mob ESP stayed on left every player
+  highlight on screen until all four switches were off. Highlights are tagged
+  by category and clearHighlights(tag) clears one category.
+- Destroy Hub cleanup: every service connection (input for drag, sliders and
+  the menu key, LocalPlayer.Idled, the FPS RenderStepped counter, camera
+  ViewportSize, window Position) is kept in State.Connections (State.track)
+  and disconnected on destroy (State.disconnectAll). The global debug handles
+  and _G.MIDNIGHT_HUB_DESTROY are set to nil as well, so a destroyed hub can be
+  garbage collected and a reload cannot stack connections.
+- Hidden window: the animation loop sleeps while the window is hidden (State.
+  WindowOpen or window.Visible), and the HUD stops reading level, beli, mob
+  count and session text until the window is shown again.
+- Chests: the chest scan only runs while the Farm tab is open on screen or Auto
+  Collect Chests is on; a closed tab with the feature off does no Workspace
+  walk.
+- Session kills: Auto Farm Krampus now counts kills. The alive list is cleared
+  while no farm feature is armed, so mobs that died while farming was off are
+  not counted as kills when a feature turns on again.
+- Island travel: the second-stage landing correction passes the island hint to
+  modelStand, so it lands on the hint surface instead of a roof above it.
+- Removed duplicate WalkSpeed / JumpPower keys from the State table.
+- Mock: 113 buttons, 112 clicks, 0 runtime errors; ESP probe 3 enemy highlights
+  with Mob ESP on -> 0 after switching to Player ESP; after Destroy Hub state,
+  stats, destroy and notify globals are nil; shared Christmas scan still 0
+  scans with the tab closed and 1 scan on open; second copy still refused.
+- Not checked live: this version was not run in the Roblox client. The GUI
+  colours were not viewed.
+- No change to the loader line, Fly, Silent M1, the reopen button or the
+  Christmas loop logic.
+
 v1.17.1 - 2026-12-30
 --------------------
 One shared Christmas scan that is skipped while the Christmas tab is closed,

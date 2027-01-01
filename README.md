@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.17.1**.
+Free, keyless Blox Fruits hub. Version **v1.17.2**.
 
 ## Dev tab
 
@@ -171,7 +171,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 That is the only line. There is no key system, no second loader and no extra
-file. If an executor has cached an older copy, add `?v=1.17.1` to the URL or use
+file. If an executor has cached an older copy, add `?v=1.17.2` to the URL or use
 the jsDelivr mirror:
 
 ```lua
@@ -611,10 +611,12 @@ button.
   grow from 29-30 px to 32-34 px so they can be tapped
 - header with logo badge, three-colour wordmark, sea pill, level pill, beli pill
   and one rounded pill holding the minimise "-" and close "X" buttons
-- twelve tabs in the sidebar, each with an icon tile; the active row is a filled
-  violet-to-indigo gradient row with a left marker. All twelve rows fit on a
-  desktop; on a compact screen the sidebar scrolls with a thin accent scrollbar,
-  so the last tab is never cut off
+- twelve tabs in the sidebar, each with its own colour pair: the icon tile, the
+  filled active row and the rule under the page title take that tab's colours
+  (Farm green, Combat red, Christmas ice blue, Dev yellow and so on), with a
+  left marker on the active row. All twelve rows fit on a desktop; on a compact
+  screen the sidebar scrolls with a thin accent scrollbar, so the last tab is
+  never cut off
 - a glowing frame behind the window that follows it while dragging
 - cards with a gradient tick before the bold title, section headings, gradient
   sliders, square toggles, live dropdowns
@@ -623,7 +625,8 @@ button.
   hover glow, a thumb that grows while a slider is dragged
 - the top accent bar's gradient rotates the whole time; the window border, the
   glow, the logo ring, the reopen ring, the two colour orbs, the photo pan and
-  the live dot move in one light animation loop
+  the live dot move in one light animation loop. The loop sleeps while the
+  window is hidden, so a closed hub costs no animation work
 - switching tabs slides the page in from the right, scales it slightly and pops
   the cards in one after another
 - opening scales the window up with a bounce and fades it in; hiding shrinks it
@@ -654,7 +657,19 @@ button.
   A chest that is not collected 3 seconds after arrival is skipped for 20
   seconds and the loop moves to the next nearest chest; a target older than
   14 seconds is dropped the same way. A `ProximityPrompt` call is kept for old
-  layouts.
+  layouts. The chest scan runs while the Farm tab is open on screen or Auto
+  Collect Chests is on; with the Farm tab closed and the feature off the loop
+  does no scan.
+- Each ESP switch owns its highlights: turning Player ESP off while Mob ESP
+  stays on removes the player highlights at once (before, they stayed on screen
+  until all four ESP switches were off).
+- Destroy Hub disconnects every service connection the hub made (input, Idled,
+  RenderStepped, camera resize, window move) and drops its global handles, so a
+  destroyed hub does not stay in memory and a reload does not stack handlers.
+  Session kills now also count during Auto Farm Krampus, and old mobs seen
+  before farming was armed are never counted later.
+- The HUD (level, beli, mob count, session line) stops reading game data while
+  the window is hidden and refreshes on the next second after it is shown.
 - Remote Spy is on by default and is the only part that installs a hook. Turn
   its switch off on the Dev tab to stop the prints and the list, or turn only
   **Print Spy To Output** off to stop the output prints when the game lags (the
