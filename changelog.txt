@@ -1,6 +1,43 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.19.2 - 2027-01-02
+--------------------
+Auto Raid now goes to the live raid door and the Mysterious Scientist before it
+buys a chip and clicks the door. A live test found the Second Sea raid room
+was in the wrong place.
+
+- Live test (Second Sea, place 79091703265657): the raid door
+  Map.CircleIsland.RaidSummon2 is at -6529,306,-4671 and -6530,306,-4800, and
+  the Mysterious Scientist NPC is at -6562,309,-4750. The old Raid Room
+  position (-5597,230,-5884) was the secret lab lobby, 1400 studs away. There
+  the chip buy returned nil and the door click did nothing.
+- Chip buy: `RaidsNpc Select` returned nil 1400 studs from the scientist and a
+  text answer near him. 55 studs away it returned "[You must wait 01:55 to buy
+  another Special Microchip.]" (2 hour cooldown per chip). 7 studs away it
+  returned 1, took 100,000 Beli and added "Special Microchip" to the backpack.
+- Door: a click from 58 studs did nothing (chip kept). A click from 6 studs
+  started the raid: the chip was used, the player went to the raid map
+  (71741,10,-35419), the RaidTimer HUD showed and wave 1 (Bladesmith, 7372 HP)
+  spawned. With nobody fighting the timer ran out: the game sent Finished, the
+  hub left with Awakener Teleport and the player was back in the sea.
+- Auto Raid: with no chip it flies to the scientist (NPCManager
+  getNPCsByName("Mysterious Scientist"), Workspace NPC fallback) before the
+  buy; with a chip it flies to the door part before the click. The server's
+  refusal text is shown on the Raid: line and the buy is retried every 20 s
+  instead of 6 s.
+- Buttons: Buy Raid Chip flies to the scientist first and reports 1, the
+  server text or a hint; Start Raid Now and Teleport To Raid Room fly to the
+  live raid door. Auto Buy Raid Chip also goes to the scientist and stands down
+  while Auto Raid is on.
+- Second Sea Raid Room saved at -6540, 309, -4755 (aliases no longer match
+  CircleIsland, which sat at the lobby).
+- GUI audit on the live v1.19.1 window: all 12 pages, cards end exactly at the
+  canvas (no cut-off) and 0 labels or buttons clip their text. No GUI change.
+- Mock: 116 buttons, 115 clicks, 0 runtime errors. Auto Raid probe: bought
+  Phoenix with Fragments, clicked CircleIsland RaidSummon2, fought a wave with
+  Silent M1, reported "+1500 Fragments", left with Awakener Teleport.
+
 v1.19.1 - 2027-01-02
 --------------------
 Silent M1 works live now. The game's real token and the right tool in hand are

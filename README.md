@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.19.1**.
+Free, keyless Blox Fruits hub. Version **v1.19.2**.
 
 ## Dev tab
 
@@ -173,7 +173,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 That is the only line. There is no key system, no second loader and no extra
-file. If an executor has cached an older copy, add `?v=1.19.1` to the URL or use
+file. If an executor has cached an older copy, add `?v=1.19.2` to the URL or use
 the jsDelivr mirror:
 
 ```lua
@@ -432,17 +432,24 @@ fruit or a gun. A specific weapon can still be forced with `Combat > Weapon`.
 `Raid > Auto Raid` (not saved, starts off). One loop (`raid`, every 0.2 s) owns
 the whole raid:
 
-1. No microchip in the backpack or in hand: buys the selected chip with
-   `RaidsNpc` `Check` then `Select` (`chip, currency, nil`). The 9 basic chips
-   (Flame, Ice, Quake, Light, Dark, Spider, Magma, Buddha, Sand) cost Beli; the
-   advanced chips Phoenix and Dough cost Fragments. Old saved chip names that
-   the game no longer sells are rejected and fall back to Flame.
-2. Clicks the raid door `RaidSummon2`: Second Sea `Map.CircleIsland.RaidSummon2`,
-   Third Sea `Map["Boat Castle"].RaidSummon2`, then `Boats.RaidSummon2`. The
+1. No microchip in the backpack or in hand: flies to the Mysterious Scientist
+   in the raid room, then buys the selected chip with `RaidsNpc` `Check` then
+   `Select` (`chip, currency, nil`). Live, the buy only works up close: 1400
+   studs away the server returns nil, 55 studs away it answers with 1 or with
+   its text (for example "[You must wait 01:55 to buy another Special
+   Microchip.]", a 2 hour cooldown), which the hub shows on the `Raid:` line
+   and retries every 20 s. The 9 basic chips (Flame, Ice, Quake, Light, Dark,
+   Spider, Magma, Buddha, Sand) cost Beli; the advanced chips Phoenix and Dough
+   cost Fragments. Old saved chip names that the game no longer sells are
+   rejected and fall back to Flame.
+2. Flies to the raid door `RaidSummon2`: Second Sea
+   `Map.CircleIsland.RaidSummon2`, Third Sea `Map["Boat Castle"].RaidSummon2`,
+   then `Boats.RaidSummon2`, and clicks it from about 6 studs (a click from 58
+   studs does nothing; from 6 studs it starts the raid and uses the chip). The
    first `ClickDetector` is fired with `fireclickdetector` (or the first
    `ProximityPrompt` with `fireproximityprompt`). If no door is loaded the hub
-   flies to the Raid Room (Second Sea: CircleIsland lobby) and tries again every
-   6 s.
+   flies to the Raid Room (Second Sea: the raid door at -6540, 309, -4755, next
+   to the scientist) and tries again every 6 s.
 3. Raid running: the game's `Remotes.Raids` `OnClientEvent` (`StartTimer`,
    `Finished`) and the `PlayerGui.Main.TopHUDList.RaidTimer` HUD are watched.
    The hub fights the nearest living enemy (fly close, face, Silent M1). When no
@@ -458,7 +465,9 @@ the whole raid:
 
 `Raid Actions` also has **Auto Buy Raid Chip** (buy when none is held),
 **Buy Raid Chip**, **Start Raid Now**, **Teleport To Raid Room** and the live
-`Raid:` status line. The `raidchip` loop uses the same buy helper.
+`Raid:` status line. The buttons fly to the scientist or the raid door first,
+and Auto Buy Raid Chip stands down while Auto Raid is on. The `raidchip` loop
+uses the same buy helper.
 
 ## Bring mobs
 
