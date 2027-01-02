@@ -19,8 +19,19 @@ the two fixes.
   "Dragon-Dragon"), so Melee used to pick a fruit and the server dropped every
   hit. A doubled name (X-X) is now a fruit. Silent M1 needs the right tool in
   hand: Melee now picks a fighting style (Godhuman and others).
+- Reach: live test with Godhuman landed at 10, 20, 30, 42, 49 and 60 studs and
+  did nothing at 75 studs. The hub now does not swing at a target farther than
+  65 studs (the farm flies closer first), caps the hit list at 65 studs, and
+  never arms the silent-hit health check from a swing at nothing.
+- Health check: one dry sample can be a miss (the mob stepped out of the box, a
+  lag spike), so two dry samples in a row are needed before a silent method is
+  marked dead. The farm no longer turns Silent M1 off while it is still flying
+  to the next mob.
 - Header comment version fixed to the current version.
-- Mock: 116 buttons, 115 clicks, 0 runtime errors. Protocol probe unchanged.
+- Mock: 116 buttons, 115 clicks, 0 runtime errors. Probes: M1 protocol
+  unchanged; silent health check marks dead after two dry samples; Melee sends
+  with Godhuman, Sword with Sword, Fruit with Dragon-Dragon Fruit; Auto Raid
+  fight sends hits and the raid buy/start/finish steps pass.
 
 v1.19.0 - 2027-01-02
 --------------------

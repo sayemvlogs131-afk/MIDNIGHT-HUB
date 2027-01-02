@@ -85,11 +85,11 @@ Level did not work, and each cause is fixed:
   default) sends the hit to the server through the game's own M1 remotes
   (`Modules.Net["RE/RegisterAttack"]` and `["RE/RegisterHit"]`, or the fruit
   tool's `LeftClickRemote`). There is no click and no `Tool.Activated`, so the
-  hit lands and the hands do not swing. It covers Melee (fighting style tool or
-  empty hands), Sword and Fruit; Gun mode has no silent remote and uses the
-  normal swing with the animation stopped. If the mob's health does not drop,
-  the hub falls back to `Tool:Activate()` and a mouse click, and the swing
-  animation is stopped at once. See **Attack modes** below.
+  hit lands and the hands do not swing. It covers Melee (with a fighting style
+  tool in hand), Sword and Fruit; Gun mode has no silent remote and uses the
+  normal swing with the animation stopped. If the mob's health does not drop
+  twice in a row, the hub falls back to `Tool:Activate()` and a mouse click,
+  and the swing animation is stopped at once. See **Attack modes** below.
 
 ## Fly
 
@@ -349,8 +349,12 @@ swing animation is played:
    `RegisterAttack:FireServer(length, combo)` (length 0.25 s, combo 1 to 4) and
    `RegisterHit:FireServer(HeadOrRoot, hits, nil, token)` with the target's
    `Head` (or `HumanoidRootPart`) and a list of `{mob, part}` for every living
-   enemy inside `M1 Range` (default 65 studs, slider 10 to 200). There is no
-   click and no `Tool.Activated`, so the hands do not move.
+   enemy inside `M1 Range` (default 65 studs, slider 10 to 200). The list is
+   capped at 65 studs because the server drops hits beyond that reach: live
+   test with Godhuman landed at 10, 20, 30, 42, 49 and 60 studs and did
+   nothing at 75 studs. The hub does not swing at a target farther than 65
+   studs; the farm flies closer first. There is no click and no
+   `Tool.Activated`, so the hands do not move.
 3. Normal swing (`Tool:Activate()`, then the mouse-click chain: `mouse1click`,
    `mouse1press`/`mouse1release`, `VirtualInputManager` (`SendMouseMoveEvent`,
    `SendMouseButtonEvent` down and up), `VirtualUser:ClickButton1`,
@@ -380,8 +384,10 @@ after the swing is stopped too. Idle, walk, run, jump and fall are never touched
 
 The silent hit is health-checked. After a silent hit the hub watches the target's
 health for 0.6 s. If the health drops, silent M1 stays in use. If the health is
-still the same after 0.6 s, that silent method is marked dead for 60 s and the
-next swing uses the normal swing instead. The fruit remote and register-hit
+still the same after 0.6 s, that counts as one dry sample. Two dry samples in a
+row mark that silent method dead for 60 s and the next swing uses the normal
+swing instead; one dry sample can be a miss, so it only resets on the next hit.
+The fruit remote and register-hit
 methods are checked one by one, and dead methods are tracked per attack mode, so
 a method that gives no damage with one weapon type (for example a gun) never
 turns silent M1 off for another type. A target change, or a pause of more than
