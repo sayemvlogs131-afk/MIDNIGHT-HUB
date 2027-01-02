@@ -469,6 +469,11 @@ the whole raid:
 and Auto Buy Raid Chip stands down while Auto Raid is on. The `raidchip` loop
 uses the same buy helper.
 
+Live check on v1.19.2: Auto Raid with no chip flew to the scientist from the
+lobby and showed the 2 hour chip cooldown text from the server; Teleport To
+Raid Room landed 3 studs from the live door. A full Auto Raid run (start,
+waves, reward) is still to check on an account whose chip cooldown is over.
+
 ## Bring mobs
 
 `Farm > Bring Mobs` pulls mobs onto the player, but only when it is useful:

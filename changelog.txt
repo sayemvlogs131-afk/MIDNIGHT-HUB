@@ -37,6 +37,15 @@ was in the wrong place.
 - Mock: 116 buttons, 115 clicks, 0 runtime errors. Auto Raid probe: bought
   Phoenix with Fragments, clicked CircleIsland RaidSummon2, fought a wave with
   Silent M1, reported "+1500 Fragments", left with Awakener Teleport.
+- Live check after push (v1.19.2 loaded from raw, place 79091703265657, sea 2):
+  npcSpot read -6562,309,-4750 and doorSpot -6528,306,-4670; Auto Raid with no
+  chip flew from the lobby (1451 studs) to the scientist in 7.6 s and showed
+  "Raid: [You must wait 01:44 to buy another Special Microchip.]"; Teleport
+  To Raid Room flew 1498 studs to 3 studs from the door; no console errors.
+  Not verified live: Auto Raid starting a raid, fighting every wave and
+  claiming the reward. The account has a 2 hour chip cooldown; the one chip
+  bought live was used by a manual door click and that raid timed out with
+  nobody fighting.
 
 v1.19.1 - 2027-01-02
 --------------------
