@@ -1,6 +1,27 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.19.1 - 2027-01-02
+--------------------
+Silent M1 works live now. The game's real token and the right tool in hand are
+the two fixes.
+
+- Live test: Silent M1 with Godhuman in Melee mode, target in front, drops a
+  Zombie from 8550 to 6036 HP in one swing (2513 damage). RegisterAttack then
+  RegisterHit with no wait between them also lands. The game's own
+  CombatController:Attack swing lands the same hit.
+- Token: the server keeps the token the game sends once at startup from its
+  own CombatUtil combat thread. The hub now reads that thread (an upvalue of
+  Modules.CombatUtil.RunHitDetection through getupvalues) and sends the game's
+  real token. The old fallback (own thread token plus one handshake) stays for
+  executors where upvalues cannot be read.
+- Weapons: fruit tools can drop the word "Fruit" (for example
+  "Dragon-Dragon"), so Melee used to pick a fruit and the server dropped every
+  hit. A doubled name (X-X) is now a fruit. Silent M1 needs the right tool in
+  hand: Melee now picks a fighting style (Godhuman and others).
+- Header comment version fixed to the current version.
+- Mock: 116 buttons, 115 clicks, 0 runtime errors. Protocol probe unchanged.
+
 v1.19.0 - 2027-01-02
 --------------------
 Auto Raid, the real Silent M1 protocol with a much faster swing, the raid chip
@@ -40,8 +61,9 @@ list fixed, GUI scrolling fixes and Remote Spy off at load.
   probe: bought Phoenix with Fragments, clicked CircleIsland RaidSummon2, fought
   a wave with Silent M1, reported "+1500 Fragments", left with Awakener
   Teleport. Loader line and the protected build are unchanged.
-- Not checked live: this version was not run in the Roblox client before the
-  docs were written. The real game protocol came from the live game scripts.
+- Live check after the first push: the hub loaded in Second Sea (place
+  79091703265657, v1.19.0) with the raid loop and the raid tab active, but
+  Silent M1 gave no damage until the v1.19.1 fixes.
 
 v1.18.0 - 2027-01-01
 --------------------

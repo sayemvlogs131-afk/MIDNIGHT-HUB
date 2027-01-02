@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.19.0**.
+Free, keyless Blox Fruits hub. Version **v1.19.1**.
 
 ## Dev tab
 
@@ -173,7 +173,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 That is the only line. There is no key system, no second loader and no extra
-file. If an executor has cached an older copy, add `?v=1.19.0` to the URL or use
+file. If an executor has cached an older copy, add `?v=1.19.1` to the URL or use
 the jsDelivr mirror:
 
 ```lua
@@ -319,7 +319,12 @@ base underneath is at y -20.
 
 Melee used to fall back to "any weapon at all", which is why it grabbed a fruit or
 a gun. Each mode now only accepts its own kind, and a fruit is recognised by the
-word `Fruit` in its name, so `Dark Blade` still counts as a sword.
+word `Fruit` in its name or by a doubled name such as `Dragon-Dragon`, so
+`Dark Blade` still counts as a sword.
+
+Silent M1 needs the right tool in hand: a fighting style for Melee (for example
+Godhuman), a sword for Sword, a fruit for Fruit. Without a tool, or with a tool
+of the wrong kind, the server drops the hit.
 
 The M1 is **silent** by default: `Combat > Silent M1 (No Swing Animation)` is on.
 The hit is sent to the server through the game's own M1 remotes and no hand
@@ -335,9 +340,12 @@ swing animation is played:
    `Net:RemoteEvent("RegisterHit", true)`) and falls back to a raw child scan
    (`Modules.Net["RE/RegisterAttack"]` / `["RE/RegisterHit"]`, or the plain
    names) when the module cannot be required. The server wants a handshake
-   token, so the hub first sends
+   token: the game sends
    `tostring(UserId):sub(2, 4) .. tostring(coroutine.running()):sub(11, 15)`
-   once, then for every swing:
+   once at startup from its own CombatUtil combat thread. The hub reads that
+   thread (an upvalue of `Modules.CombatUtil.RunHitDetection` through
+   `getupvalues`) and sends the game's real token. If the thread cannot be
+   read, it sends its own token once as a fallback. Then for every swing:
    `RegisterAttack:FireServer(length, combo)` (length 0.25 s, combo 1 to 4) and
    `RegisterHit:FireServer(HeadOrRoot, hits, nil, token)` with the target's
    `Head` (or `HumanoidRootPart`) and a list of `{mob, part}` for every living
@@ -353,13 +361,15 @@ Every attack mode uses the same chain, with the tool it picks for that mode:
 
 | Attack mode | Silent method | Normal fallback |
 |---|---|---|
-| Melee (fighting style tool, or no tool in hand) | `RegisterAttack`/`RegisterHit` | `Tool:Activate()`, then a click |
+| Melee (fighting style tool) | `RegisterAttack`/`RegisterHit` | `Tool:Activate()`, then a click |
 | Sword | `RegisterAttack`/`RegisterHit` | `Tool:Activate()`, then a click |
 | Fruit | `LeftClickRemote`, then `RegisterAttack`/`RegisterHit` | `Tool:Activate()`, then a click |
 | Gun | none (guns have no M1 hit remote) | `Tool:Activate()`, then a click |
 
 The bare-hand path (no tool in hand) sends the same `RegisterAttack`/`RegisterHit`
-pair as a tool (`weapon = "none"` in `_G.MIDNIGHT_HUB_LAST_CLICK`). In Gun mode
+pair as a tool (`weapon = "none"` in `_G.MIDNIGHT_HUB_LAST_CLICK`), but the
+server drops hits without a tool in hand, so Melee keeps a fighting style in
+hand. In Gun mode
 the first swing still tries `RegisterHit`; the health check then marks it dead
 for Gun mode and the hub uses the normal swing with the animation stopped.
 
