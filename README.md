@@ -1,6 +1,6 @@
 # Midnight Hub - Blox Fruits
 
-Free, keyless Blox Fruits hub. Version **v1.18.0**.
+Free, keyless Blox Fruits hub. Version **v1.19.0**.
 
 ## Dev tab
 
@@ -23,14 +23,16 @@ the label says so; **Copy Source** takes the whole text.
 
 Remote Spy: hooks `__namecall` via `hookmetamethod` (raw metatable fallback),
 logs every FireServer/InvokeServer call with its arguments and passes every
-call through untouched. Remote Spy is on from load: each call is printed to
+call through untouched. Remote Spy starts off (switch it on in Dev > Remote
+Spy): each call is then printed to
 the Roblox output (F9) in real time as `[Midnight Spy] <remote full name>
 <method>(args)` and also shown in the list card on the Dev tab (last 80 calls,
 Copy Last Call, Clear Log). The print and the log line are built by a separate
 0.05 s loop outside the hook, because calling anything inside `__namecall` (a
 `GetFullName` on the remote or on an argument) is another namecall and
 re-enters the hook - that recursion is what produced a console full of `C stack
-overflow`. The hook itself only queues the call (capped at 1000 entries);
+While the switch is off the hook is not installed, so it costs nothing at load.
+The hook only queues the call (capped at 1000 entries);
 each call shows up to 10 arguments, with strings up to 120 characters. The
 game's own `__namecall` is captured once and kept in
 `_G.MIDNIGHT_SPY_ORIGINAL`; a reload reuses it rather than registering it
@@ -38,7 +40,7 @@ again, and Destroy Hub turns the hook off through `_G.MIDNIGHT_SPY_OFF`
 instead of installing a new one, so hooks cannot stack. If the executor
 returns no original at all, the hook passes the call through the method itself
 (`self[method]`) instead of failing. If the executor has no namecall hook, the
-Remote Spy switch turns itself back off at load. A second switch on the same
+Remote Spy switch turns itself back off. A second switch on the same
 card, **Print Spy To Output** (on by default, `State.SpyPrint`), stops the
 Roblox output prints only: turn it off when the game lags, because printing
 every remote call is the most expensive part of the spy. Remote Spy stays on
@@ -171,7 +173,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/sayemvlogs131-afk/MID
 ```
 
 That is the only line. There is no key system, no second loader and no extra
-file. If an executor has cached an older copy, add `?v=1.18.0` to the URL or use
+file. If an executor has cached an older copy, add `?v=1.19.0` to the URL or use
 the jsDelivr mirror:
 
 ```lua
@@ -191,7 +193,8 @@ The hub keeps your preferences in a small text file on the device, named
   (by name, e.g. `MenuKey=F`)
 - not saved: switches that move the body, attack or spend something (Auto Farm,
   Fly, Auto Collect Chests, Auto Stats, Auto Buso, Auto Ken, Bring Mobs, Auto
-  Farm Boss, Auto Buy Raid Chip, the Christmas features). They always start off,
+  Farm Boss, Auto Raid, Auto Buy Raid Chip, the Christmas features). They always
+  start off,
   so a saved file cannot start a feature you did not ask for
 - on load every value is checked and clamped to its slider range; a line with a
   wrong type, an unknown text value or a bad key name is ignored, and the rest
@@ -325,13 +328,21 @@ swing animation is played:
 1. Fruit tools that have a `LeftClickRemote` child:
    `LeftClickRemote:FireServer(direction, combo)`, with the direction to the
    target and the combo 1 to 4.
-2. `ReplicatedStorage.Modules.Net["RE/RegisterAttack"]` then
-   `["RE/RegisterHit"]` with the target's `Head` (or `HumanoidRootPart`) and a
-   list of `{mob, part}` for every living enemy inside 65 studs
-   (`State.M1Range`). The plain names `RegisterAttack` and `RegisterHit` are
-   accepted too. `RegisterAttack` opens the swing and `RegisterHit` carries the
-   parts to damage; there is no click and no `Tool.Activated`, so the hands do
-   not move.
+2. `RegisterAttack` then `RegisterHit` through `ReplicatedStorage.Modules.Net`.
+   Blox Fruits keeps `RegisterHit` virtual now: the real RemoteEvent is moved to
+   a hidden folder, so the hub asks the game's own Net module for it
+   (`Net:RemoteEvent("RegisterAttack", true)` and
+   `Net:RemoteEvent("RegisterHit", true)`) and falls back to a raw child scan
+   (`Modules.Net["RE/RegisterAttack"]` / `["RE/RegisterHit"]`, or the plain
+   names) when the module cannot be required. The server wants a handshake
+   token, so the hub first sends
+   `tostring(UserId):sub(2, 4) .. tostring(coroutine.running()):sub(11, 15)`
+   once, then for every swing:
+   `RegisterAttack:FireServer(length, combo)` (length 0.25 s, combo 1 to 4) and
+   `RegisterHit:FireServer(HeadOrRoot, hits, nil, token)` with the target's
+   `Head` (or `HumanoidRootPart`) and a list of `{mob, part}` for every living
+   enemy inside `M1 Range` (default 65 studs, slider 10 to 200). There is no
+   click and no `Tool.Activated`, so the hands do not move.
 3. Normal swing (`Tool:Activate()`, then the mouse-click chain: `mouse1click`,
    `mouse1press`/`mouse1release`, `VirtualInputManager` (`SendMouseMoveEvent`,
    `SendMouseButtonEvent` down and up), `VirtualUser:ClickButton1`,
@@ -378,7 +389,11 @@ Fruits swings where the cursor points (`Mouse.Hit`). The turn is clamped to 35
 degrees, so a cursor parked on the hub window cannot turn the camera away from
 the mob.
 
-The swing respects `Attack Delay` (default 0.1 s).
+The swing respects `Attack Delay` (default 0.03 s; slider 0.01 to 1 s, the
+freeze floor is 0.01 s). The farm loop runs at 0.05 s per tick, so the delay is
+what limits the swing rate. The old build sent `RegisterAttack(0.0001)` to a
+remote the game no longer reads and listened for `Tool.Activated`, which the game
+no longer fires for M1 - that is why Silent M1 gave no damage.
 
 `_G.MIDNIGHT_HUB_LAST_CLICK` records what the last swing did: `{ method =
 "register-hit" | "fruit-remote" | "activate" |
@@ -395,6 +410,39 @@ There are no
 extra animations added; the tool just fires. If nothing matches the chosen mode
 nothing is swung - there is no cross-mode fallback - so Melee can never pick up a
 fruit or a gun. A specific weapon can still be forced with `Combat > Weapon`.
+
+## Auto Raid
+
+`Raid > Auto Raid` (not saved, starts off). One loop (`raid`, every 0.2 s) owns
+the whole raid:
+
+1. No microchip in the backpack or in hand: buys the selected chip with
+   `RaidsNpc` `Check` then `Select` (`chip, currency, nil`). The 9 basic chips
+   (Flame, Ice, Quake, Light, Dark, Spider, Magma, Buddha, Sand) cost Beli; the
+   advanced chips Phoenix and Dough cost Fragments. Old saved chip names that
+   the game no longer sells are rejected and fall back to Flame.
+2. Clicks the raid door `RaidSummon2`: Second Sea `Map.CircleIsland.RaidSummon2`,
+   Third Sea `Map["Boat Castle"].RaidSummon2`, then `Boats.RaidSummon2`. The
+   first `ClickDetector` is fired with `fireclickdetector` (or the first
+   `ProximityPrompt` with `fireproximityprompt`). If no door is loaded the hub
+   flies to the Raid Room (Second Sea: CircleIsland lobby) and tries again every
+   6 s.
+3. Raid running: the game's `Remotes.Raids` `OnClientEvent` (`StartTimer`,
+   `Finished`) and the `PlayerGui.Main.TopHUDList.RaidTimer` HUD are watched.
+   The hub fights the nearest living enemy (fly close, face, Silent M1). When no
+   enemy is loaded it hops to `Workspace._WorldOrigin.Locations` `Island 1` to
+   `Island 5` (one island every 5 s) until a wave spawns.
+4. Raid finished (`Finished` event): the game pays the Fragments itself; the hub
+   reads the `Data.Fragments` change and reports it ("Raid reward claimed: +N
+   Fragments"). **Auto Leave And Claim Reward** (default on) then calls
+   `Awakener` `Check` and `Awakener` `Teleport` to leave the Awakener room and
+   return home. **Auto Awaken One Move** (default off) spends Fragments on the
+   move `Awakener Check` offers only when that switch is on.
+5. After 10 s the loop starts the next raid.
+
+`Raid Actions` also has **Auto Buy Raid Chip** (buy when none is held),
+**Buy Raid Chip**, **Start Raid Now**, **Teleport To Raid Room** and the live
+`Raid:` status line. The `raidchip` loop uses the same buy helper.
 
 ## Bring mobs
 
@@ -589,7 +637,8 @@ not in the list yet.
 
 ## Other tabs
 
-- **Combat**: Kill Aura, Silent M1 (No Swing Animation), aura range, attack delay,
+- **Combat**: Kill Aura, Silent M1 (No Swing Animation), aura range, attack delay
+  (0.01 to 1 s), M1 range (10 to 200 studs),
   attack mode, weapon picker (the list refreshes when clicked), Equip Best Tool,
   auto Buso, auto Ken, Buy Buso, Buy
   Ken, Buy Soru, auto stats
@@ -600,7 +649,10 @@ not in the list yet.
 - **Christmas** (Update 31): North Pole, Santa Claus, Tree Elf, gift boxes and
   presents, Krampus, candy and Elves, and the update notes. See above for how it
   works
-- **Raid**: 20 chips, auto buy, buy, start raid, teleport to raid room
+- **Raid**: Auto Raid, Auto Leave And Claim Reward, Auto Awaken One Move, the
+  game's 11 raid chips (9 for Beli, Phoenix and Dough for Fragments), Auto Buy
+  Raid Chip, Buy Raid Chip, Start Raid Now, Teleport To Raid Room, live Raid
+  status line. See Auto Raid above
 - **Islands**: every island of the current sea, Rescan Map. See below for how the
   landing point is chosen
 - **Visuals**: player, mob, chest and fruit ESP
@@ -696,8 +748,9 @@ button.
   before farming was armed are never counted later.
 - The HUD (level, beli, mob count, session line) stops reading game data while
   the window is hidden and refreshes on the next second after it is shown.
-- Loop watchdog: all background loops (farm, haki, stats, chests, Christmas,
-  fruit, quests, raid chip, ESP, animation, bring, noclip, speed sync, session,
+- Loop watchdog: all background loops (farm, raid, haki, stats, chests,
+  Christmas, fruit, quests, raid chip, ESP, animation, bring, noclip, speed
+  sync, session,
   HUD, spy drain, settings, watchdog) run inside a protected wrapper. An error in
   one pass is kept in `State.LoopErrors`, prints one warning, and the loop
   starts again one second later, so a single error cannot stop a loop for the
@@ -712,7 +765,7 @@ button.
   The raid chip scan walks the backpack and character only while Auto Buy Raid
   Chip is on, the sea has raids and the body is alive (one scan every 6 s). The
   quest table refresh (30 s) is skipped while the window is hidden and no farm
-  feature is armed.
+  feature is armed (Auto Raid also keeps it awake).
 - Remote Spy is on by default and is the only part that installs a hook. Turn
   its switch off on the Dev tab to stop the prints and the list, or turn only
   **Print Spy To Output** off to stop the output prints when the game lags (the

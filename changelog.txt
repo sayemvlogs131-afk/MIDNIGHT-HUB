@@ -1,6 +1,48 @@
 MIDNIGHT HUB - CHANGELOG
 ========================
 
+v1.19.0 - 2027-01-02
+--------------------
+Auto Raid, the real Silent M1 protocol with a much faster swing, the raid chip
+list fixed, GUI scrolling fixes and Remote Spy off at load.
+
+- Auto Raid (Raid tab): one loop owns the whole raid. Buys the selected
+  microchip when none is held (RaidsNpc Check / Select chip, currency, nil; 9
+  basic chips for Beli, Phoenix and Dough for Fragments), clicks the raid door
+  RaidSummon2 (Second Sea Map.CircleIsland, Third Sea Map["Boat Castle"], then
+  Boats), watches Remotes.Raids OnClientEvent StartTimer / Finished and the
+  RaidTimer HUD, fights the nearest living enemy with Silent M1 and hops to
+  Island 1-5 markers when no wave is loaded. On Finished it reads the Fragments
+  change and reports the reward, leaves the Awakener room with Awakener
+  Teleport (Auto Leave And Claim Reward, on by default) and can spend Fragments
+  on one Awakener move (Auto Awaken One Move, off by default). The next raid
+  starts after 10 s.
+- Silent M1 fixed: the game moved RegisterHit behind Modules.Net as a virtual
+  RemoteEvent and stopped firing Tool.Activated for M1. The hub now resolves
+  Net:RemoteEvent("RegisterAttack", true) and ("RegisterHit", true) (raw child
+  scan is the fallback), sends the handshake token once
+  (UserId:sub(2,4) .. coroutine.running():sub(11,15)), then
+  RegisterAttack:FireServer(length, combo 1-4) and
+  RegisterHit:FireServer(primary, hits, nil, token).
+- Speed: Attack Delay default 0.03 s, slider from 0.01 s, cooldown floor 0.01 s,
+  farm tick 0.05 s, new M1 Range slider (10 to 200 studs).
+- Raid chips fixed: Flame, Ice, Quake, Light, Dark, Spider, Magma, Buddha, Sand
+  (Beli) and Phoenix, Dough (Fragments); unknown saved chip names fall back to
+  Flame. Second Sea Raid Room is now the CircleIsland lobby and Hot and Cold
+  uses the live marker position.
+- GUI: page scroll bars are wider (5 px, brighter), pages have more bottom
+  padding so the last card is never cut off, compact tabs fit the sidebar
+  without scrolling, the sidebar scroll bar is wider. Remote Spy now starts
+  OFF: the namecall hook sat on every remote call from load and slowed the
+  client down; switch it on in Dev > Remote Spy when you need it.
+- Mock: 116 buttons, 115 clicks, 0 runtime errors. M1 protocol probe: token
+  sent once, attack (0.25, combo 1), hit with token, third arg nil. Auto Raid
+  probe: bought Phoenix with Fragments, clicked CircleIsland RaidSummon2, fought
+  a wave with Silent M1, reported "+1500 Fragments", left with Awakener
+  Teleport. Loader line and the protected build are unchanged.
+- Not checked live: this version was not run in the Roblox client before the
+  docs were written. The real game protocol came from the live game scripts.
+
 v1.18.0 - 2027-01-01
 --------------------
 Saved settings, a watchdog for the background loops, and scan gating for the
